@@ -1,0 +1,106 @@
+﻿<Window x:Class="ProMos_PB.Windows.ExpensesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ProMos_PB.Windows"
+        mc:Ignorable="d"
+       Title="Расходы" MinHeight="700" MinWidth="1200" WindowStartupLocation="CenterScreen">
+    <Grid Background="{StaticResource Background}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Frame x:Name="HeaderFrame" Grid.Row="0" Source="/Pages/HeaderPage.xaml"
+               NavigationUIVisibility="Hidden" Background="{StaticResource Primary}"/>
+
+        <Border Grid.Row="1" Background="{StaticResource Card}" Margin="32,20,32,0"
+                CornerRadius="16" Padding="20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Все расходы" FontSize="22" FontWeight="Bold"
+                               Foreground="{StaticResource Text}"/>
+                    <Button x:Name="AddExpenseButton"
+                            Content="+ Добавить расход"
+                            Style="{StaticResource ModernButton}"
+                            Padding="20,12"
+                            Margin="40,0,12,0"
+                            Click="AddExpense_Click"
+                            Visibility="Collapsed"/>
+                    <Button x:Name="EditExpenseButton"
+                            Content="Редактировать"
+                            Style="{StaticResource ModernButton}"
+                            Padding="20,12"
+                            IsEnabled="False"
+                            Click="EditExpense_Click"
+                            Visibility="Collapsed"/>
+                </StackPanel>
+                <!-- Фильтр по проекту (опционально) -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <ComboBox x:Name="ProjectFilterCombo" Width="250" Margin="0,0,12,0"
+                              Style="{StaticResource ModernComboBox}"
+                              DisplayMemberPath="Name" SelectedValuePath="Id"
+                              SelectionChanged="ProjectFilter_Changed"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="2" Margin="32,12,32,32" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="ExpensesItemsControl" Margin="10">
+                
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border x:Name="ExpenseBorder"
+                                Background="{StaticResource Card}"
+                                CornerRadius="16"
+                                Margin="0,8"
+                                Padding="20"
+                                Cursor="Hand"
+                                MouseLeftButtonDown="ExpenseBorder_MouseLeftButtonDown">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{StaticResource Card}"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#FFF5F5"/>
+                                            <Setter Property="Effect">
+                                                <Setter.Value>
+                                                    <DropShadowEffect Color="#FFD83636" Opacity="0.15" BlurRadius="12"/>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding ProjectName}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Text}"/>
+                                    <TextBlock Text="{Binding CategoryName}" Foreground="{StaticResource MutedText}" Margin="0,4,0,8"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Дата: " FontWeight="SemiBold" Foreground="{StaticResource MutedText}"/>
+                                        <TextBlock Text="{Binding ExpenseDate}" Foreground="{StaticResource Primary}"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Comment}" FontSize="13" Foreground="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock Text="Сумма:" FontWeight="SemiBold" Foreground="{StaticResource MutedText}"/>
+                                    <TextBlock Text="{Binding Amount, StringFormat='{}{0:N0} ₽'}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Error}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</Window>

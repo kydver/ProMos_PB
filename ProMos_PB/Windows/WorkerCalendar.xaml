@@ -1,0 +1,108 @@
+﻿<Window x:Class="ProMos_PB.Windows.WorkerCalendar"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pages="clr-namespace:ProMos_PB.Pages"
+        Title="Календарь" 
+    MinHeight="720" MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Background}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80"/>
+            <!-- Шапка -->
+            <RowDefinition Height="*"/>
+            <!-- Контент -->
+        </Grid.RowDefinitions>
+
+        <!-- Шапка (как в Profile/Projects/Login) -->
+        <Frame x:Name="HeaderFrame"
+               Grid.Row="0"
+               Source="/Pages/HeaderPage.xaml"
+               NavigationUIVisibility="Hidden"
+               Background="{StaticResource Primary}"/>
+
+        <!-- Основная карточка -->
+        <Border Grid.Row="1"
+                Background="{StaticResource Card}"
+                Margin="32"
+                CornerRadius="16"
+                Padding="24">
+            <Border.Effect>
+                <DropShadowEffect Color="#000000"
+                                  Direction="320"
+                                  ShadowDepth="4"
+                                  BlurRadius="16"
+                                  Opacity="0.18"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <!-- Навигация -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Дни недели -->
+                    <RowDefinition Height="*"/>
+                    <!-- Календарь -->
+                </Grid.RowDefinitions>
+
+                <!-- Навигация по месяцам -->
+                <StackPanel Grid.Row="0"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Margin="0,0,0,20">
+                    <Button Content="◀ Предыдущий"
+                            Width="160" Height="44"
+                            Margin="0,0,40,0"
+                            Click="PreviousMonth_Click"
+                            Style="{StaticResource ModernButton}"/>
+                    <TextBlock x:Name="MonthYearLabel"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource Primary}"
+                               VerticalAlignment="Center"/>
+                    <Button Content="Следующий ▶"
+                            Width="160" Height="44"
+                            Margin="40,0,0,0"
+                            Click="NextMonth_Click"
+                            Style="{StaticResource ModernButton}"/>
+                </StackPanel>
+
+                <!-- Дни недели (в стиле твоих карточек) -->
+                <Border Grid.Row="1"
+                        Background="#F8F8F8"
+                        CornerRadius="12"
+                        Padding="12"
+                        Margin="0,0,0,16">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Пн" HorizontalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource MutedText}"/>
+                        <TextBlock Grid.Column="1" Text="Вт" HorizontalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource MutedText}"/>
+                        <TextBlock Grid.Column="2" Text="Ср" HorizontalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource MutedText}"/>
+                        <TextBlock Grid.Column="3" Text="Чт" HorizontalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource MutedText}"/>
+                        <TextBlock Grid.Column="4" Text="Пт" HorizontalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource MutedText}"/>
+                        <TextBlock Grid.Column="5" Text="Сб" HorizontalAlignment="Center" FontWeight="SemiBold" Foreground="#D83636"/>
+                        <TextBlock Grid.Column="6" Text="Вс" HorizontalAlignment="Center" FontWeight="SemiBold" Foreground="#D83636"/>
+                    </Grid>
+                </Border>
+
+                <!-- Календарь с маленькими кружками -->
+                <ScrollViewer Grid.Row="2"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <UniformGrid x:Name="DaysGrid"
+                                 Columns="7"
+                                 Margin="0,0,0,0"/>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

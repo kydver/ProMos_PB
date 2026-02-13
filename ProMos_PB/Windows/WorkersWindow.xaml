@@ -1,0 +1,119 @@
+﻿<Window x:Class="ProMos_PB.Windows.WorkersWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ProMos_PB.Windows"
+        mc:Ignorable="d"
+       Title="Работники" MinHeight="700" MinWidth="1200" WindowStartupLocation="CenterScreen">
+    <Grid Background="{StaticResource Background}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Frame x:Name="HeaderFrame" Grid.Row="0" Source="/Pages/HeaderPage.xaml"
+               NavigationUIVisibility="Hidden" Background="{StaticResource Primary}"/>
+
+        <Border Grid.Row="1" Background="{StaticResource Card}" Margin="32,20,32,0"
+                CornerRadius="16" Padding="20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Все работники" FontSize="22" FontWeight="Bold"
+                               Foreground="{StaticResource Text}"/>
+                    <Button x:Name="AddWorkerButton"
+                            Content="+ Добавить работника"
+                            Style="{StaticResource ModernButton}"
+                            Padding="20,12"
+                            Margin="40,0,12,0"
+                            Click="AddWorker_Click"
+                            Visibility="Collapsed"/>
+                    <Button x:Name="EditWorkerButton"
+                            Content="Редактировать"
+                            Style="{StaticResource ModernButton}"
+                            Padding="20,12"
+                            IsEnabled="False"
+                            Click="EditWorker_Click"
+                            Visibility="Collapsed"/>
+                </StackPanel>
+                <!-- Сортировка -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <ComboBox x:Name="SortFieldCombo" Width="250" Margin="0,0,12,0"
+                              Style="{StaticResource ModernComboBox}"
+                              SelectedIndex="0"
+                              SelectionChanged="SortCombo_Changed"/>
+                    <ComboBox x:Name="SortDirectionCombo" Width="200"
+                              Style="{StaticResource ModernComboBox}"
+                              SelectedIndex="0"
+                              SelectionChanged="SortCombo_Changed">
+                        <ComboBoxItem>По возрастанию</ComboBoxItem>
+                        <ComboBoxItem>По убыванию</ComboBoxItem>
+                    </ComboBox>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="2" Margin="32,12,32,32" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="WorkersItemsControl" Margin="10">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border x:Name="WorkerBorder"
+                                Background="{StaticResource Card}"
+                                CornerRadius="16"
+                                Margin="0,8"
+                                Padding="20"
+                                Cursor="Hand"
+                                MouseLeftButtonDown="WorkerBorder_MouseLeftButtonDown">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{StaticResource Card}"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#FFF5F5"/>
+                                            <Setter Property="Effect">
+                                                <Setter.Value>
+                                                    <DropShadowEffect Color="#FFD83636" Opacity="0.15" BlurRadius="12"/>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding FIO}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Text}"/>
+                                    <TextBlock Text="{Binding Login}" Foreground="{StaticResource MutedText}" Margin="0,4,0,8"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Роль: " FontWeight="SemiBold" Foreground="{StaticResource MutedText}"/>
+                                        <TextBlock Text="{Binding Role}" Foreground="{StaticResource Primary}"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <TextBlock Text="Специализация: " FontWeight="SemiBold" Foreground="{StaticResource MutedText}"/>
+                                        <TextBlock Text="{Binding Specialization, TargetNullValue='—'}"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <TextBlock Text="Разряд/Группа: " FontWeight="SemiBold" Foreground="{StaticResource MutedText}"/>
+                                        <TextBlock Text="{Binding Grade, TargetNullValue='—'}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock Text="Логин:" FontWeight="SemiBold" Foreground="{StaticResource MutedText}"/>
+                                    <TextBlock Text="{Binding Login}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Primary}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</Window>

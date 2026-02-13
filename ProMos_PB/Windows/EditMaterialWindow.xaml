@@ -1,0 +1,62 @@
+﻿<Window x:Class="ProMos_PB.Windows.EditMaterialWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ProMos_PB.Windows"
+        mc:Ignorable="d"
+       Title="Управление материалом" MinHeight="500" MinWidth="600"
+        WindowStartupLocation="CenterScreen">
+    <Grid Background="{StaticResource Background}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Frame x:Name="HeaderFrame" Grid.Row="0" Source="/Pages/HeaderPage.xaml"
+               NavigationUIVisibility="Hidden" Background="{StaticResource Primary}"/>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Border Background="{StaticResource Card}" Margin="32" CornerRadius="16" Padding="32">
+                <StackPanel>
+                    <TextBlock Text="{Binding WindowTitle}" FontSize="24" FontWeight="Bold"
+                               Foreground="{StaticResource Primary}" Margin="0,0,0,24"/>
+
+                    <!-- Название материала -->
+                    <TextBlock Text="Название материала" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtName" Style="{StaticResource ModernTextBox}" Height="44" Margin="0,0,0,16"/>
+
+                    <!-- Единица измерения -->
+                    <TextBlock Text="Единица измерения (м, шт, кг и т.д.)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtUnit" Style="{StaticResource ModernTextBox}" Height="44" Margin="0,0,0,16"/>
+
+                    <!-- Цена за единицу -->
+                    <TextBlock Text="Цена за единицу (₽)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtPrice" Style="{StaticResource ModernTextBox}" Height="44" Margin="0,0,0,16"/>
+
+                    <!-- Количество на складе -->
+                    <TextBlock Text="Количество на складе" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtQuantity" Style="{StaticResource ModernTextBox}" Height="44" Margin="0,0,0,16"/>
+
+                    <!-- Минимальное количество -->
+                    <TextBlock Text="Минимальное количество (для уведомлений)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtMinQuantity" Style="{StaticResource ModernTextBox}" Height="44" Margin="0,0,0,16"/>
+
+                    <!-- Кнопки -->
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="0,20,0,0">
+                        <Button Content="Сохранить" Style="{StaticResource ModernButton}"
+                                Width="400" Click="Save_Click"/>
+                        <TextBlock x:Name="DeleteText" Text="Удалить материал"
+                                   Foreground="Gray" TextDecorations="Underline" FontWeight="SemiBold"
+                                   Cursor="Hand" MouseLeftButtonDown="Delete_Click"
+                                   Visibility="{Binding DeleteButtonVisibility}" HorizontalAlignment="Center"
+                                   Margin="0,16,0,0"/>
+                    </StackPanel>
+
+                    <TextBlock x:Name="StatusText" Foreground="{StaticResource Error}"
+                               HorizontalAlignment="Center" Margin="0,16,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</Window>
