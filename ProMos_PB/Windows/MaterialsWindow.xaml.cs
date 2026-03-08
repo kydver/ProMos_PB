@@ -25,21 +25,19 @@ namespace ProMos_PB.Windows
 
         private void LoadMaterials()
         {
-            _materials.Clear();  // ← обязательно!
-
+            _materials.Clear();
             try
             {
                 using (var conn = new SQLiteConnection(Database.ConnectionString))
                 {
                     conn.Open();
                     string sql = @"
-                SELECT m.Id, m.Name, m.Unit, m.Price, 
-                       COALESCE(ms.Quantity, 0) AS Quantity, 
+                SELECT m.Id, m.Name, m.Unit, m.Price,
+                       COALESCE(ms.Quantity, 0) AS Quantity,
                        COALESCE(ms.MinQuantity, 0) AS MinQuantity
                 FROM Materials m
                 LEFT JOIN MaterialStocks ms ON m.Id = ms.MaterialId
                 ORDER BY m.Name";
-
                     using (var cmd = new SQLiteCommand(sql, conn))
                     using (var reader = cmd.ExecuteReader())
                     {
@@ -57,12 +55,10 @@ namespace ProMos_PB.Windows
                         }
                     }
                 }
-
                 ConfigureSortCombos();
                 UpdateAdminButtonsVisibility();
                 ApplySortingSafe();
                 UpdateHeaderSafe();
-
                 MaterialsItemsControl.ItemsSource = null;
                 MaterialsItemsControl.ItemsSource = _materials;
                 MaterialsItemsControl.Items.Refresh();
@@ -88,18 +84,14 @@ namespace ProMos_PB.Windows
         private void ApplySortingSafe()
         {
             if (_materials == null || MaterialsItemsControl == null) return;
-
             if (SortFieldCombo == null || SortFieldCombo.SelectedItem == null || SortDirectionCombo == null)
             {
                 MaterialsItemsControl.ItemsSource = _materials;
                 return;
             }
-
             string field = SortFieldCombo.SelectedItem.ToString();
             bool descending = SortDirectionCombo.SelectedIndex == 1;
-
             IEnumerable<MaterialViewModel> sorted;
-
             if (field == "По названию")
                 sorted = descending ? _materials.OrderByDescending(x => x.Name) : _materials.OrderBy(x => x.Name);
             else if (field == "По цене")
@@ -108,7 +100,6 @@ namespace ProMos_PB.Windows
                 sorted = descending ? _materials.OrderByDescending(x => x.Quantity) : _materials.OrderBy(x => x.Quantity);
             else
                 sorted = _materials.OrderBy(x => x.Name);
-
             MaterialsItemsControl.ItemsSource = sorted.ToList();
         }
 
@@ -131,7 +122,6 @@ namespace ProMos_PB.Windows
         private void EditMaterial_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedMaterial == null) return;
-
             var wnd = new EditMaterialWindow(_selectedMaterial);
             wnd.Owner = this;
             wnd.ShowDialog();
@@ -145,10 +135,8 @@ namespace ProMos_PB.Windows
         {
             var el = sender as FrameworkElement;
             if (el == null || !(el.DataContext is MaterialViewModel m)) return;
-
             var border = sender as Border;
             if (border == null) return;
-
             if (_selectedMaterial == m)
             {
                 border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
@@ -158,16 +146,13 @@ namespace ProMos_PB.Windows
                 EditMaterialButton.IsEnabled = false;
                 return;
             }
-
             if (_lastSelectedBorder != null)
             {
                 _lastSelectedBorder.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
                 _lastSelectedBorder.Effect = null;
             }
-
             border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F0F0F0"));
             border.Effect = new DropShadowEffect { Color = Colors.Red, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.5 };
-
             _lastSelectedBorder = border;
             _selectedMaterial = m;
             EditMaterialButton.IsEnabled = true;
@@ -186,7 +171,6 @@ namespace ProMos_PB.Windows
                 header.UpdateUserInfo();
         }
     }
-
     public class MaterialViewModel
     {
         public int Id { get; set; }

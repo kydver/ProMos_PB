@@ -1,0 +1,126 @@
+﻿<Window x:Class="ProMos_PB.Windows.WorkerDailyReportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:pages="clr-namespace:ProMos_PB.Pages"
+        Title="Отчёт за день"
+        Height="720" Width="920"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Background}"
+        ResizeMode="CanResizeWithGrip">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Frame Grid.Row="0"
+               Source="/Pages/HeaderPage.xaml"
+               NavigationUIVisibility="Hidden"
+               Background="{StaticResource Primary}"/>
+
+        <Border Grid.Row="1"
+                Background="{StaticResource Card}"
+                Margin="32"
+                CornerRadius="16"
+                Padding="24">
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" Direction="320" ShadowDepth="4" BlurRadius="16" Opacity="0.18"/>
+            </Border.Effect>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <StackPanel Margin="0,0,0,24">
+                        <TextBlock x:Name="DateTitle"
+                                   FontSize="26"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource Primary}"/>
+                        <TextBlock x:Name="ProjectInfo"
+                                   FontSize="16"
+                                   Foreground="{StaticResource MutedText}"
+                                   Margin="0,8,0,0"/>
+                    </StackPanel>
+
+                    <GroupBox Header="Что было сделано за день" Margin="0,0,0,20">
+                        <GroupBox.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+                            </DataTemplate>
+                        </GroupBox.HeaderTemplate>
+                        <TextBox x:Name="WorkDoneText"
+                                 Style="{StaticResource ModernTextBox}"
+                                 AcceptsReturn="True"
+                                 AcceptsTab="True"
+                                 Height="140"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Padding="12"/>
+                    </GroupBox>
+
+                    <GroupBox Header="Отработанные часы" Margin="0,0,0,20">
+                        <GroupBox.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+                            </DataTemplate>
+                        </GroupBox.HeaderTemplate>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="Фактически отработано:"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,12,0"/>
+                            <TextBox x:Name="ActualHoursText"
+                                     Style="{StaticResource ModernTextBox}"
+                                     Width="120"
+                                     Text="8.0"/>
+                            <TextBlock Text="часов" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Текущий статус проекта" Margin="0,0,0,20">
+                        <GroupBox.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+                            </DataTemplate>
+                        </GroupBox.HeaderTemplate>
+                        <ComboBox x:Name="ProjectStatusCombo"
+                                  Style="{StaticResource ModernComboBox}"
+                                  Margin="0,8,0,0"
+                                  Height="44"/>
+                    </GroupBox>
+
+                    <GroupBox Header="Использованные материалы (опционально)" Margin="0,0,0,24">
+                        <GroupBox.HeaderTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+                            </DataTemplate>
+                        </GroupBox.HeaderTemplate>
+                        <StackPanel Margin="0,8,0,0">
+                            <TextBlock Text="Если использовали материалы — укажите ниже (можно позже расширить):"
+                                       Foreground="{StaticResource MutedText}"
+                                       Margin="0,0,0,8"/>
+                            <TextBox x:Name="MaterialsUsedText"
+                                     Style="{StaticResource ModernTextBox}"
+                                     Height="80"
+                                     TextWrapping="Wrap"
+                                     AcceptsReturn="True"
+                                     Padding="12"
+                                     Text="Например:&#x0a;Кабель КСПВ 2×0,75 — 120 м&#x0a;Извещатель ИП 212-141 — 15 шт"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                        <Button x:Name="SaveReport"
+                                Content="Сохранить отчёт"
+                                Width="180"
+                                Height="48"
+                                Margin="0,0,12,0"
+                                Style="{StaticResource ModernButton}"
+                                Click="SaveReport_Click"/>
+                        <Button Content="Отмена"
+                                Width="120"
+                                Height="48"
+                                Style="{StaticResource ModernButton}"
+                                Click="Cancel_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Window>

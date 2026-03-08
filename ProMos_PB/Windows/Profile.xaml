@@ -56,10 +56,6 @@
                                    Foreground="{StaticResource MutedText}"/>
                         <TextBlock x:Name="TxtLogin" Margin="0,4,0,8">12345</TextBlock>
 
-                        <TextBlock Text="ID"
-                                   FontWeight="SemiBold"
-                                   Foreground="{StaticResource MutedText}"/>
-                        <TextBlock x:Name="TxtId" Margin="0,4,0,8">00001</TextBlock>
                     </StackPanel>
 
                     <Button Content="Выйти"

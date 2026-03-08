@@ -19,7 +19,9 @@ namespace ProMos_PB.Windows
             InitializeComponent();
             _expense = expense;
             _isEditMode = expense != null;
+
             LoadData();
+
             if (_isEditMode)
             {
                 Title = "Редактирование расхода";
@@ -31,6 +33,7 @@ namespace ProMos_PB.Windows
                 Title = "Добавление расхода";
                 DataContext = new { WindowTitle = "Добавление расхода", DeleteButtonVisibility = Visibility.Collapsed };
             }
+
             UpdateHeaderSafe();
         }
 
@@ -41,6 +44,7 @@ namespace ProMos_PB.Windows
                 using (var conn = new SQLiteConnection(Database.ConnectionString))
                 {
                     conn.Open();
+
                     // Проекты
                     using (var cmd = new SQLiteCommand("SELECT Id, Name FROM Projects ORDER BY Name", conn))
                     using (var reader = cmd.ExecuteReader())
@@ -72,7 +76,13 @@ namespace ProMos_PB.Windows
             CmbProject.SelectedValue = _expense.ProjectId;
             CmbCategory.SelectedValue = _expense.CategoryId;
             TxtAmount.Text = _expense.Amount.ToString("N0");
-            TxtExpenseDate.Text = _expense.ExpenseDate;
+
+            // Дата теперь в DatePicker
+            if (DateTime.TryParse(_expense.ExpenseDate, out DateTime expenseDate))
+            {
+                DpExpenseDate.SelectedDate = expenseDate;
+            }
+
             TxtComment.Text = _expense.Comment;
         }
 
@@ -93,9 +103,9 @@ namespace ProMos_PB.Windows
                 ShowError("Сумма должна быть положительным числом");
                 return;
             }
-            if (string.IsNullOrWhiteSpace(TxtExpenseDate.Text))
+            if (!DpExpenseDate.SelectedDate.HasValue)
             {
-                ShowError("Дата расхода обязательна");
+                ShowError("Выберите дату расхода");
                 return;
             }
 
@@ -128,7 +138,7 @@ namespace ProMos_PB.Windows
                         cmd.Parameters.AddWithValue("@projectId", CmbProject.SelectedValue);
                         cmd.Parameters.AddWithValue("@categoryId", CmbCategory.SelectedValue);
                         cmd.Parameters.AddWithValue("@amount", amount);
-                        cmd.Parameters.AddWithValue("@date", TxtExpenseDate.Text.Trim());
+                        cmd.Parameters.AddWithValue("@date", DpExpenseDate.SelectedDate.Value.ToString("yyyy-MM-dd"));
                         cmd.Parameters.AddWithValue("@comment", TxtComment.Text.Trim());
                         cmd.Parameters.AddWithValue("@createdBy", CurrentUser.Id);
 
@@ -138,6 +148,7 @@ namespace ProMos_PB.Windows
                         cmd.ExecuteNonQuery();
                     }
                 }
+
                 Close();
             }
             catch (Exception ex)
@@ -150,6 +161,7 @@ namespace ProMos_PB.Windows
         {
             var result = MessageBox.Show("Вы уверены, что хотите удалить расход? Это действие нельзя отменить.",
                 "Подтверждение удаления", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
             if (result == MessageBoxResult.Yes)
             {
                 try
@@ -185,10 +197,14 @@ namespace ProMos_PB.Windows
         }
     }
 
+   
     public class CategoryModel
     {
         public int Id { get; set; }
         public string Name { get; set; }
+
         public override string ToString() => Name;
     }
+
+    
 }

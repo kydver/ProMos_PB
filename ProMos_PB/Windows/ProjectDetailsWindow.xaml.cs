@@ -10,7 +10,7 @@ namespace ProMos_PB.Windows
     {
         private int _projectId;
 
-        public ProjectDetailsWindow(int projectId)
+        public ProjectDetailsWindow(int projectId, bool isReadOnly)
         {
             InitializeComponent();
             _projectId = projectId;

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        Title="Статистика проектов" Height="800" Width="1200"
+        Title="Статистика проектов" Height="800" Width="1300"
         WindowStartupLocation="CenterScreen">
     <Grid Background="{StaticResource Background}">
         <Grid.RowDefinitions>
@@ -11,34 +11,30 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-
         <!-- Шапка -->
         <Frame x:Name="HeaderFrame" Grid.Row="0" Source="/Pages/HeaderPage.xaml"
                NavigationUIVisibility="Hidden" Background="{StaticResource Primary}"/>
-
         <!-- Панель фильтров -->
         <Border Grid.Row="1" Background="{StaticResource Card}" Margin="32,20,32,0"
                 CornerRadius="16" Padding="20">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="Статистика по проектам" FontSize="22" FontWeight="Bold"
                            Foreground="{StaticResource Text}" VerticalAlignment="Center"/>
-
-               <ComboBox x:Name="CmbProjectFilter" Width="300" Margin="40,0,20,0"
-          Style="{StaticResource ModernComboBox}"
-          DisplayMemberPath="Name"
-          SelectionChanged="CmbProjectFilter_SelectionChanged"/>
-
+                <ComboBox x:Name="CmbProjectFilter" Width="300" Margin="40,0,20,0"
+                          Style="{StaticResource ModernComboBox}"
+                          SelectionChanged="CmbProjectFilter_SelectionChanged"/>
                 <ComboBox x:Name="CmbPeriodFilter" Width="250" Margin="0,0,20,0"
-          Style="{StaticResource ModernComboBox}">
-                    <!-- SelectionChanged удалён -->
+                          Style="{StaticResource ModernComboBox}"
+                          SelectionChanged="CmbPeriodFilter_SelectionChanged">
                     <ComboBoxItem Content="Весь период"/>
                     <ComboBoxItem Content="Текущий год"/>
                     <ComboBoxItem Content="Последние 6 месяцев"/>
                     <ComboBoxItem Content="Текущий месяц"/>
                 </ComboBox>
+                <TextBlock x:Name="TxtPeriodInfo" FontSize="16" Foreground="{StaticResource Text}"
+                           VerticalAlignment="Center" Margin="20,0,0,0"/>
             </StackPanel>
         </Border>
-
         <!-- Основной контент со скроллом -->
         <ScrollViewer Grid.Row="2" Margin="32">
             <StackPanel>
@@ -51,29 +47,24 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-
                         <StackPanel Grid.Column="0" Margin="0,0,16,0">
                             <TextBlock Text="Всего проектов" FontSize="16" Foreground="{StaticResource MutedText}"/>
                             <TextBlock x:Name="TxtTotalProjects" FontSize="32" FontWeight="Bold" Foreground="{StaticResource Primary}"/>
                         </StackPanel>
-
                         <StackPanel Grid.Column="1" Margin="0,0,16,0">
                             <TextBlock Text="В работе" FontSize="16" Foreground="{StaticResource MutedText}"/>
                             <TextBlock x:Name="TxtInWork" FontSize="32" FontWeight="Bold" Foreground="Blue"/>
                         </StackPanel>
-
                         <StackPanel Grid.Column="2" Margin="0,0,16,0">
                             <TextBlock Text="План. бюджет" FontSize="16" Foreground="{StaticResource MutedText}"/>
                             <TextBlock x:Name="TxtTotalPlanned" FontSize="32" FontWeight="Bold" Foreground="{StaticResource Primary}"/>
                         </StackPanel>
-
                         <StackPanel Grid.Column="3">
                             <TextBlock Text="Факт. расходы" FontSize="16" Foreground="{StaticResource MutedText}"/>
                             <TextBlock x:Name="TxtTotalActual" FontSize="32" FontWeight="Bold" Foreground="{StaticResource Error}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
-
                 <!-- График расходов по месяцам -->
                 <Border Background="{StaticResource Card}" CornerRadius="16" Padding="24" Margin="0,0,0,24">
                     <StackPanel>
@@ -81,7 +72,6 @@
                         <Canvas x:Name="ChartExpenses" Height="300" Background="#F8F8F8" ClipToBounds="True"/>
                     </StackPanel>
                 </Border>
-
                 <!-- Распределение расходов по категориям (пироговая диаграмма) -->
                 <Border Background="{StaticResource Card}" CornerRadius="16" Padding="24">
                     <StackPanel>

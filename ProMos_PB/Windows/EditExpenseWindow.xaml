@@ -5,58 +5,109 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ProMos_PB.Windows"
         mc:Ignorable="d"
-       Title="Управление расходом" MinHeight="600" MinWidth="600"
+        Title="Управление расходом" 
+        MinHeight="600" 
+        MinWidth="600"
         WindowStartupLocation="CenterScreen">
+
     <Grid Background="{StaticResource Background}">
         <Grid.RowDefinitions>
             <RowDefinition Height="80"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Frame x:Name="HeaderFrame" Grid.Row="0" Source="/Pages/HeaderPage.xaml"
-               NavigationUIVisibility="Hidden" Background="{StaticResource Primary}"/>
+        <!-- Хедер -->
+        <Frame x:Name="HeaderFrame" Grid.Row="0" 
+               Source="/Pages/HeaderPage.xaml"
+               NavigationUIVisibility="Hidden" 
+               Background="{StaticResource Primary}"/>
 
+        <!-- Контент -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <Border Background="{StaticResource Card}" Margin="32" CornerRadius="16" Padding="32">
+            <Border Background="{StaticResource Card}" 
+                    Margin="32" 
+                    CornerRadius="16" 
+                    Padding="32">
                 <StackPanel>
-                    <TextBlock Text="{Binding WindowTitle}" FontSize="24" FontWeight="Bold"
-                               Foreground="{StaticResource Primary}" Margin="0,0,0,24"/>
+                    <TextBlock Text="{Binding WindowTitle}" 
+                               FontSize="24" 
+                               FontWeight="Bold"
+                               Foreground="{StaticResource Primary}" 
+                               Margin="0,0,0,24"/>
 
                     <!-- Проект -->
-                    <TextBlock Text="Проект" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <ComboBox x:Name="CmbProject" Style="{StaticResource ModernComboBox}"
-                              DisplayMemberPath="Name" SelectedValuePath="Id" Margin="0,0,0,16"/>
+                    <TextBlock Text="Проект" 
+                               FontWeight="SemiBold" 
+                               Margin="0,0,0,4"/>
+                    <ComboBox x:Name="CmbProject" 
+                              Style="{StaticResource ModernComboBox}"
+                              DisplayMemberPath="Name" 
+                              SelectedValuePath="Id" 
+                              Margin="0,0,0,16"/>
 
                     <!-- Категория расхода -->
-                    <TextBlock Text="Категория расхода" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <ComboBox x:Name="CmbCategory" Style="{StaticResource ModernComboBox}"
-                              DisplayMemberPath="Name" SelectedValuePath="Id" Margin="0,0,0,16"/>
+                    <TextBlock Text="Категория расхода" 
+                               FontWeight="SemiBold" 
+                               Margin="0,0,0,4"/>
+                    <ComboBox x:Name="CmbCategory" 
+                              Style="{StaticResource ModernComboBox}"
+                              DisplayMemberPath="Name" 
+                              SelectedValuePath="Id" 
+                              Margin="0,0,0,16"/>
 
                     <!-- Сумма -->
-                    <TextBlock Text="Сумма (₽)" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <TextBox x:Name="TxtAmount" Style="{StaticResource ModernTextBox}" Height="44" Margin="0,0,0,16"/>
+                    <TextBlock Text="Сумма (₽)" 
+                               FontWeight="SemiBold" 
+                               Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtAmount" 
+                             Style="{StaticResource ModernTextBox}" 
+                             Height="44" 
+                             Margin="0,0,0,16"/>
 
-                    <!-- Дата расхода -->
-                    <TextBlock Text="Дата расхода (YYYY-MM-DD)" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <TextBox x:Name="TxtExpenseDate" Style="{StaticResource ModernTextBox}" Height="44" Margin="0,0,0,16"/>
+                    <!-- Дата расхода — теперь DatePicker -->
+                    <TextBlock Text="Дата расхода" 
+                               FontWeight="SemiBold" 
+                               Margin="0,0,0,4"/>
+                    <DatePicker x:Name="DpExpenseDate" 
+                                Style="{StaticResource ModernDatePicker}"
+                                Margin="0,0,0,16"/>
 
                     <!-- Комментарий -->
-                    <TextBlock Text="Комментарий" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <TextBox x:Name="TxtComment" Style="{StaticResource ModernTextBox}" Height="80" AcceptsReturn="True" TextWrapping="Wrap" Margin="0,0,0,16"/>
+                    <TextBlock Text="Комментарий" 
+                               FontWeight="SemiBold" 
+                               Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtComment" 
+                             Style="{StaticResource ModernTextBox}" 
+                             Height="80" 
+                             AcceptsReturn="True" 
+                             TextWrapping="Wrap" 
+                             Margin="0,0,0,16"/>
 
                     <!-- Кнопки -->
-                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="0,20,0,0">
-                        <Button Content="Сохранить" Style="{StaticResource ModernButton}"
-                                Width="400" Click="Save_Click"/>
-                        <TextBlock x:Name="DeleteText" Text="Удалить расход"
-                                   Foreground="Gray" TextDecorations="Underline" FontWeight="SemiBold"
-                                   Cursor="Hand" MouseLeftButtonDown="Delete_Click"
-                                   Visibility="{Binding DeleteButtonVisibility}" HorizontalAlignment="Center"
+                    <StackPanel Orientation="Vertical" 
+                                HorizontalAlignment="Center" 
+                                Margin="0,20,0,0">
+                        <Button Content="Сохранить" 
+                                Style="{StaticResource ModernButton}"
+                                Width="400" 
+                                Click="Save_Click"/>
+                        <TextBlock x:Name="DeleteText" 
+                                   Text="Удалить расход"
+                                   Foreground="Gray" 
+                                   TextDecorations="Underline" 
+                                   FontWeight="SemiBold"
+                                   Cursor="Hand" 
+                                   MouseLeftButtonDown="Delete_Click"
+                                   Visibility="{Binding DeleteButtonVisibility}" 
+                                   HorizontalAlignment="Center"
                                    Margin="0,16,0,0"/>
                     </StackPanel>
 
-                    <TextBlock x:Name="StatusText" Foreground="{StaticResource Error}"
-                               HorizontalAlignment="Center" Margin="0,16,0,0" Visibility="Collapsed"/>
+                    <TextBlock x:Name="StatusText" 
+                               Foreground="{StaticResource Error}"
+                               HorizontalAlignment="Center" 
+                               Margin="0,16,0,0" 
+                               Visibility="Collapsed"/>
                 </StackPanel>
             </Border>
         </ScrollViewer>

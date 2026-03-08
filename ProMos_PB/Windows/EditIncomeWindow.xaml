@@ -1,0 +1,107 @@
+﻿<Window x:Class="ProMos_PB.Windows.EditIncomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ProMos_PB.Windows"
+        mc:Ignorable="d"
+        Title="Управление доходом"
+        MinHeight="600" MinWidth="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Background}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80"/>
+            <!-- Фиксированный хедер -->
+            <RowDefinition Height="*"/>
+            <!-- Скролл-контент -->
+        </Grid.RowDefinitions>
+
+        <!-- Шапка (как везде) -->
+        <Frame x:Name="HeaderFrame" Grid.Row="0"
+               Source="/Pages/HeaderPage.xaml"
+               NavigationUIVisibility="Hidden"
+               Background="{StaticResource Primary}"/>
+
+        <!-- Основная форма со скроллом -->
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Padding="0" Margin="0">
+
+            <Border Background="{StaticResource Card}"
+                    Margin="32"
+                    CornerRadius="16"
+                    Padding="32">
+
+                <StackPanel>
+                    <!-- Заголовок формы -->
+                    <TextBlock Text="{Binding WindowTitle}"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource Primary}"
+                               Margin="0,0,0,24"/>
+
+                    <!-- Проект -->
+                    <TextBlock Text="Проект" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="CmbProject"
+                              Style="{StaticResource ModernComboBox}"
+                              DisplayMemberPath="Name"
+                              SelectedValuePath="Id"
+                              Margin="0,0,0,16"/>
+
+                    <!-- Сумма дохода -->
+                    <TextBlock Text="Сумма дохода (₽)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtAmount"
+                             Style="{StaticResource ModernTextBox}"
+                             Height="44"
+                             Margin="0,0,0,16"/>
+
+                    <!-- Дата поступления -->
+                    <TextBlock Text="Дата поступления" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <DatePicker x:Name="DpIncomeDate"
+                                Style="{StaticResource ModernDatePicker}"
+                                Margin="0,0,0,16"/>
+
+                    <!-- Комментарий -->
+                    <TextBlock Text="Комментарий" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtComment"
+                             Style="{StaticResource ModernTextBox}"
+                             Height="100"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             Margin="0,0,0,24"/>
+
+                    <!-- Кнопки управления -->
+                    <StackPanel Orientation="Vertical"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,0,20">
+                        <Button Content="Сохранить"
+                                Style="{StaticResource ModernButton}"
+                                Width="400"
+                                Click="Save_Click"/>
+
+                        <TextBlock x:Name="DeleteText"
+                                   Text="Удалить доход"
+                                   Foreground="Gray"
+                                   TextDecorations="Underline"
+                                   FontWeight="SemiBold"
+                                   Cursor="Hand"
+                                   MouseLeftButtonDown="Delete_Click"
+                                   Visibility="{Binding DeleteButtonVisibility}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,16,0,0"/>
+                    </StackPanel>
+
+                    <!-- Сообщение об ошибке / статусе -->
+                    <TextBlock x:Name="StatusText"
+                               Foreground="{StaticResource Error}"
+                               HorizontalAlignment="Center"
+                               Margin="0,16,0,0"
+                               Visibility="Collapsed"/>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</Window>

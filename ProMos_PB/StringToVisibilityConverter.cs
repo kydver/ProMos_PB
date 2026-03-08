@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 
-namespace ProMos_PB.Converters
+namespace ProMos_PB
 {
     public class StringToVisibilityConverter : IValueConverter
     {

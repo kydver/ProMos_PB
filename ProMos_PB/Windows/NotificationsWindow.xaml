@@ -1,0 +1,156 @@
+﻿<Window x:Class="ProMos_PB.Windows.NotificationsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ProMos_PB.Windows"
+        mc:Ignorable="d"
+        Title="Уведомления"
+        Height="580"
+        Width="720"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Background}"
+        ResizeMode="CanResizeWithGrip">
+
+    <Window.Resources>
+        <!-- Все твои конвертеры остаются -->
+        <local:NotificationTypeBgConverter x:Key="TypeBgConverter"/>
+        <local:ReadBorderConverter x:Key="ReadBorderConverter"/>
+        <local:BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <local:ReadOpacityConverter x:Key="ReadOpacityConverter"/>
+        <local:InverseBoolToCollapsedConverter x:Key="InverseBoolToCollapsed"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80"/>
+            <!-- Header -->
+            <RowDefinition Height="*"/>
+            <!-- Основной контент -->
+        </Grid.RowDefinitions>
+
+        <!-- Header (точно как в других окнах) -->
+        <Frame x:Name="HeaderFrame" Grid.Row="0"
+               Source="/Pages/HeaderPage.xaml"
+               NavigationUIVisibility="Hidden"
+               Background="{StaticResource Primary}"/>
+
+        <!-- Основной контент с отступом сверху -->
+        <Grid Grid.Row="1" Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Заголовок "Уведомления" -->
+            <TextBlock Text="Уведомления"
+                       FontSize="28"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource Primary}"
+                       Margin="0,0,0,20"/>
+
+            <!-- Список уведомлений -->
+            <Border Grid.Row="1"
+                    Background="{StaticResource Card}"
+                    CornerRadius="16"
+                    Padding="0"
+                    BorderThickness="0">
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" Direction="320" ShadowDepth="5" Opacity="0.25" BlurRadius="12"/>
+                </Border.Effect>
+
+                <ListView x:Name="NotificationsListView"
+                          BorderThickness="0"
+                          Background="Transparent"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <!-- Твой ItemTemplate остаётся без изменений -->
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource Card}"
+                                    Margin="12,6,12,6"
+                                    Padding="16"
+                                    CornerRadius="12"
+                                    BorderThickness="1"
+                                    BorderBrush="{Binding IsRead, Converter={StaticResource ReadBorderConverter}}"
+                                    Opacity="{Binding IsRead, Converter={StaticResource ReadOpacityConverter}}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Иконка типа -->
+                                    <Border Grid.Column="0"
+                                            Width="52" Height="52"
+                                            CornerRadius="12"
+                                            Background="{Binding Type, Converter={StaticResource TypeBgConverter}}"
+                                            Margin="0,0,16,0"
+                                            VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding TypeIcon}"
+                                                   FontSize="28"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <!-- Основной контент -->
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Message}"
+                                                   TextWrapping="Wrap"
+                                                   FontSize="15"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Text}"
+                                                   Margin="0,0,0,6"
+                                                   TextAlignment="Left"/>
+                                        <TextBlock Text="{Binding FormattedDate}"
+                                                   FontSize="13"
+                                                   Foreground="{StaticResource MutedText}"/>
+                                    </StackPanel>
+
+                                    <!-- Кнопка "Отметить прочитанным" -->
+                                    <Button Grid.Column="2"
+                                            Content="Отметить прочитанным"
+                                            Style="{StaticResource ModernButton}"
+                                            Width="200"
+                                            Height="44"
+                                            Margin="16,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Visibility="{Binding IsRead, Converter={StaticResource InverseBoolToCollapsed}}"
+                                            Click="MarkAsReadOrAction_Click"
+                                            Tag="{Binding Id}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Margin" Value="0"/>
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListViewItem">
+                                        <ContentPresenter/>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                </ListView>
+            </Border>
+
+  
+            <TextBlock x:Name="NoNotificationsText"
+                       Grid.Row="1"
+                       Text="У вас нет новых уведомлений"
+                       FontSize="18"
+                       Foreground="{StaticResource MutedText}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Visibility="Collapsed"/>
+        </Grid>
+    </Grid>
+</Window>

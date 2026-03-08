@@ -2,64 +2,82 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ПроМоС-ПБ"
-        Height="560" Width="420"
-        MinHeight="570" MinWidth="420"
-        MaxHeight="720" MaxWidth="600"
-        WindowStartupLocation="CenterScreen"
-        ResizeMode="CanResize"
-        Background="#D83636"
-        WindowStyle="SingleBorderWindow">
+        WindowState="Maximized"              
+    WindowStyle="None"
+   
+    ResizeMode="NoResize"
+  
+    AllowsTransparency="True"
+   
+  Background="#D83636"
+   
+    WindowStartupLocation="CenterScreen">
 
-    <Border Background="{StaticResource Card}" CornerRadius="24" Margin="20">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="30" ShadowDepth="10" Opacity="0.3"/>
-        </Border.Effect>
+    <!-- Главный контейнер на весь экран -->
+    <Grid>
+      
+        <Viewbox Stretch="None"          
+            HorizontalAlignment="Center"
+                 VerticalAlignment="Center">
 
-        <StackPanel Margin="30" VerticalAlignment="Center" HorizontalAlignment="Stretch">
-            <!-- Заголовки -->
-            <Image Source="/Resources/фулл красная.png" Height="48" Width="53" Margin="0,0,5,0"/>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <!-- Твой Border остаётся фиксированного размера -->
+            <Border Background="{StaticResource Card}" 
+                    CornerRadius="24" 
+                    Width="420"          
+                Height="560"
+              
+                Margin="20">
 
-                <TextBlock Text="ПроМоС-ПБ" FontSize="36" FontWeight="Bold" 
-                       Foreground="{StaticResource Primary}" HorizontalAlignment="Center"/>
-            </StackPanel>
-            <TextBlock Text="Вход в систему" FontSize="16" Foreground="{StaticResource MutedText}" 
-                       HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="30" ShadowDepth="10" Opacity="0.3"/>
+                </Border.Effect>
 
-            <!-- Логин -->
-            <StackPanel>
-                <TextBlock Text="Логин" FontWeight="SemiBold" Margin="5,0,0,5"/>
-                <TextBox x:Name="LoginBox" Style="{StaticResource ModernTextBox}" Height="48"/>
-            </StackPanel>
+                <StackPanel Margin="30" 
+                            VerticalAlignment="Center" 
+                            HorizontalAlignment="Stretch">
 
-            <!-- Пароль с галочкой -->
-            <StackPanel Margin="0,10,0,0">
-                <TextBlock Text="Пароль" FontWeight="SemiBold" Margin="5,0,0,5"/>
-                <Grid>
-                    <!-- PasswordBox -->
-                    <PasswordBox x:Name="PasswordBox" Style="{StaticResource ModernPasswordBox}" Height="48"/>
-                    <!-- TextBox для показа пароля -->
-                    <TextBox x:Name="PasswordTextBox" Style="{StaticResource ModernTextBox}" Height="48" Visibility="Collapsed"/>
-                </Grid>
+                    <!-- Заголовки -->
+                    <Image Source="/Resources/фулл красная.png" Height="48" Width="53" Margin="0,0,5,0"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Text="ПроМоС-ПБ" FontSize="36" FontWeight="Bold"
+                                   Foreground="{StaticResource Primary}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock Text="Вход в систему" FontSize="16" Foreground="{StaticResource MutedText}"
+                               HorizontalAlignment="Center" Margin="0,0,0,20"/>
 
-                <CheckBox Content="Показать пароль" Margin="5,5,0,0" 
-                         Style="{StaticResource ModernCheckBox}" 
-                         Checked="ShowPassword_Checked" 
-                         Unchecked="ShowPassword_Unchecked"/>
-            </StackPanel>
+                    <!-- Логин -->
+                    <StackPanel>
+                        <TextBlock Text="Логин" FontWeight="SemiBold" Margin="5,0,0,5"/>
+                        <TextBox x:Name="LoginBox" Style="{StaticResource ModernTextBox}" Height="48"/>
+                    </StackPanel>
 
-            <!-- Кнопки -->
-            <StackPanel HorizontalAlignment="Stretch" Margin="0,20,0,0">
-                <Button Content="Войти в систему" Style="{StaticResource ModernButton}" Height="50" 
-                        Click="Login_Click"/>
-                <TextBlock Text="Выйти" Foreground="Gray" TextDecorations="Underline" FontWeight="SemiBold"
-                           HorizontalAlignment="Center" Margin="0,10,0,0"
-                           MouseLeftButtonDown="Exit_Click" Cursor="Hand"/>
-            </StackPanel>
+                    <!-- Пароль с галочкой -->
+                    <StackPanel Margin="0,10,0,0">
+                        <TextBlock Text="Пароль" FontWeight="SemiBold" Margin="5,0,0,5"/>
+                        <Grid>
+                            <PasswordBox x:Name="PasswordBox" Style="{StaticResource ModernPasswordBox}" Height="48"/>
+                            <TextBox x:Name="PasswordTextBox" Style="{StaticResource ModernTextBox}" Height="48" Visibility="Collapsed"/>
+                        </Grid>
+                        <CheckBox Content="Показать пароль" Margin="5,5,0,0"
+                                  Style="{StaticResource ModernCheckBox}"
+                                  Checked="ShowPassword_Checked"
+                                  Unchecked="ShowPassword_Unchecked"/>
+                    </StackPanel>
 
-            <!-- Статус -->
-            <TextBlock x:Name="StatusText" Foreground="{StaticResource Primary}" 
-                       HorizontalAlignment="Center" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,10,0,0"/>
-        </StackPanel>
-    </Border>
+                    <!-- Кнопки -->
+                    <StackPanel HorizontalAlignment="Stretch" Margin="0,20,0,0">
+                        <Button Content="Войти в систему" Style="{StaticResource ModernButton}" Height="50"
+                                Click="Login_Click"/>
+                        <TextBlock Text="Выйти" Foreground="Gray" TextDecorations="Underline" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" Margin="0,10,0,0"
+                                   MouseLeftButtonDown="Exit_Click" Cursor="Hand"/>
+                    </StackPanel>
+
+                    <!-- Статус -->
+                    <TextBlock x:Name="StatusText" Foreground="{StaticResource Primary}"
+                               HorizontalAlignment="Center" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+        </Viewbox>
+    </Grid>
 </Window>

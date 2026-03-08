@@ -5,17 +5,15 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ProMos_PB.Windows"
         mc:Ignorable="d"
-       Title="Управление материалом" MinHeight="500" MinWidth="600"
+        Title="Управление материалом" MinHeight="500" MinWidth="600"
         WindowStartupLocation="CenterScreen">
     <Grid Background="{StaticResource Background}">
         <Grid.RowDefinitions>
             <RowDefinition Height="80"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-
         <Frame x:Name="HeaderFrame" Grid.Row="0" Source="/Pages/HeaderPage.xaml"
                NavigationUIVisibility="Hidden" Background="{StaticResource Primary}"/>
-
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <Border Background="{StaticResource Card}" Margin="32" CornerRadius="16" Padding="32">
                 <StackPanel>
@@ -39,7 +37,7 @@
                     <TextBox x:Name="TxtQuantity" Style="{StaticResource ModernTextBox}" Height="44" Margin="0,0,0,16"/>
 
                     <!-- Минимальное количество -->
-                    <TextBlock Text="Минимальное количество (для уведомлений)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBlock Text="Минимальное количество" FontWeight="SemiBold" Margin="0,0,0,4"/>
                     <TextBox x:Name="TxtMinQuantity" Style="{StaticResource ModernTextBox}" Height="44" Margin="0,0,0,16"/>
 
                     <!-- Кнопки -->

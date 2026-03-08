@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ProMos_PB.Windows"
         mc:Ignorable="d"
-     Title="Материалы" MinHeight="700" MinWidth="1000" WindowStartupLocation="CenterScreen">
+        Title="Материалы" MinHeight="700" MinWidth="1000" WindowStartupLocation="CenterScreen">
     <Grid Background="{StaticResource Background}">
         <Grid.RowDefinitions>
             <RowDefinition Height="80"/>
@@ -23,34 +23,31 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
+
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="Все материалы" FontSize="22" FontWeight="Bold"
                                Foreground="{StaticResource Text}"/>
                     <Button x:Name="AddMaterialButton"
                             Content="+ Добавить материал"
                             Style="{StaticResource ModernButton}"
-                            Padding="20,12"
-                            Margin="40,0,12,0"
-                            Click="AddMaterial_Click"
-                            Visibility="Collapsed"/>
+                            Padding="20,12" Margin="40,0,12,0"
+                            Click="AddMaterial_Click" Visibility="Collapsed"/>
                     <Button x:Name="EditMaterialButton"
                             Content="Редактировать"
                             Style="{StaticResource ModernButton}"
                             Padding="20,12"
                             IsEnabled="False"
-                            Click="EditMaterial_Click"
-                            Visibility="Collapsed"/>
+                            Click="EditMaterial_Click" Visibility="Collapsed"/>
                 </StackPanel>
+
                 <!-- Сортировка -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <ComboBox x:Name="SortFieldCombo" Width="250" Margin="0,0,12,0"
                               Style="{StaticResource ModernComboBox}"
-                              SelectedIndex="0"
-                              SelectionChanged="SortCombo_Changed"/>
+                              SelectedIndex="0" SelectionChanged="SortCombo_Changed"/>
                     <ComboBox x:Name="SortDirectionCombo" Width="200"
                               Style="{StaticResource ModernComboBox}"
-                              SelectedIndex="0"
-                              SelectionChanged="SortCombo_Changed">
+                              SelectedIndex="0" SelectionChanged="SortCombo_Changed">
                         <ComboBoxItem>По возрастанию</ComboBoxItem>
                         <ComboBoxItem>По убыванию</ComboBoxItem>
                     </ComboBox>
@@ -64,11 +61,8 @@
                     <DataTemplate>
                         <Border x:Name="MaterialBorder"
                                 Background="{StaticResource Card}"
-                                CornerRadius="16"
-                                Margin="0,8"
-                                Padding="20"
-                                Cursor="Hand"
-                                MouseLeftButtonDown="MaterialBorder_MouseLeftButtonDown">
+                                CornerRadius="16" Margin="0,8" Padding="20"
+                                Cursor="Hand" MouseLeftButtonDown="MaterialBorder_MouseLeftButtonDown">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Background" Value="{StaticResource Card}"/>
@@ -89,6 +83,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
+
                                 <StackPanel>
                                     <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Text}"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
@@ -100,13 +95,27 @@
                                         <TextBlock Text="{Binding Price, StringFormat='{}{0:N2} ₽'}"/>
                                     </StackPanel>
                                 </StackPanel>
+
                                 <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <TextBlock Text="На складе:" FontWeight="SemiBold" Foreground="{StaticResource MutedText}"/>
-                                    <TextBlock Text="{Binding Quantity, StringFormat='{}{0:N2} {Binding Unit}'}" 
-               FontSize="18" FontWeight="Bold" Foreground="{StaticResource Primary}"/>
+                                    <TextBlock FontSize="18" FontWeight="Bold" Foreground="{StaticResource Primary}">
+                                        <TextBlock.Text>
+                                            <MultiBinding StringFormat="{}{0:N2} {1}">
+                                                <Binding Path="Quantity"/>
+                                                <Binding Path="Unit"/>
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+
                                     <TextBlock Text="Мин. остаток:" FontWeight="SemiBold" Foreground="{StaticResource MutedText}" Margin="0,8,0,0"/>
-                                    <TextBlock Text="{Binding MinQuantity, StringFormat='{}{0:N2} {Binding Unit}'}" 
-               FontSize="14" Foreground="{StaticResource MutedText}"/>
+                                    <TextBlock FontSize="14" Foreground="{StaticResource MutedText}">
+                                        <TextBlock.Text>
+                                            <MultiBinding StringFormat="{}{0:N2} {1}">
+                                                <Binding Path="MinQuantity"/>
+                                                <Binding Path="Unit"/>
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
                                 </StackPanel>
                             </Grid>
                         </Border>

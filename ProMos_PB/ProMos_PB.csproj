@@ -125,14 +125,22 @@
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </ApplicationDefinition>
+    <Compile Include="Classes\CurrentUser.cs" />
+    <Compile Include="Classes\NotificationService.cs" />
     <Compile Include="Classes\WindowManager.cs" />
     <Compile Include="Database.cs" />
     <Compile Include="Pages\HeaderPage.xaml.cs">
       <DependentUpon>HeaderPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="StringToVisibilityConverter.cs" />
+    <Compile Include="Windows\CreateDocumentWindow.xaml.cs">
+      <DependentUpon>CreateDocumentWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Windows\EditExpenseWindow.xaml.cs">
       <DependentUpon>EditExpenseWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Windows\EditIncomeWindow.xaml.cs">
+      <DependentUpon>EditIncomeWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Windows\EditMaterialWindow.xaml.cs">
       <DependentUpon>EditMaterialWindow.xaml</DependentUpon>
@@ -146,11 +154,17 @@
     <Compile Include="Windows\ExpensesWindow.xaml.cs">
       <DependentUpon>ExpensesWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Windows\IncomeWindow.xaml.cs">
+      <DependentUpon>IncomeWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Windows\Login.xaml.cs">
       <DependentUpon>Login.xaml</DependentUpon>
     </Compile>
     <Compile Include="Windows\MaterialsWindow.xaml.cs">
       <DependentUpon>MaterialsWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Windows\NotificationsWindow.xaml.cs">
+      <DependentUpon>NotificationsWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Windows\Profile.xaml.cs">
       <DependentUpon>Profile.xaml</DependentUpon>
@@ -170,6 +184,12 @@
     <Compile Include="Windows\WorkerCalendar.xaml.cs">
       <DependentUpon>WorkerCalendar.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Windows\WorkerDailyReportWindow.xaml.cs">
+      <DependentUpon>WorkerDailyReportWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Windows\WorkerProjectsWindow.xaml.cs">
+      <DependentUpon>WorkerProjectsWindow.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Windows\WorkersWindow.xaml.cs">
       <DependentUpon>WorkersWindow.xaml</DependentUpon>
     </Compile>
@@ -177,7 +197,15 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Windows\CreateDocumentWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Windows\EditExpenseWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windows\EditIncomeWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -197,11 +225,19 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Windows\IncomeWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Windows\Login.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Windows\MaterialsWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windows\NotificationsWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -230,6 +266,14 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Windows\WorkerCalendar.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windows\WorkerDailyReportWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Windows\WorkerProjectsWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

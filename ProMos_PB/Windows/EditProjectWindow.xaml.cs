@@ -3,8 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 
 namespace ProMos_PB.Windows
 {
@@ -31,9 +31,9 @@ namespace ProMos_PB.Windows
                 DataContext = new
                 {
                     WindowTitle = "Редактирование проекта",
-                    ActualBudgetVisibility = Visibility.Visible
+                    ActualBudgetVisibility = Visibility.Visible,
+                    DeleteButtonVisibility = Visibility.Visible
                 };
-                DeleteText.Visibility = Visibility.Visible;     // ← показываем удаление
                 FillFields();
             }
             else
@@ -42,9 +42,9 @@ namespace ProMos_PB.Windows
                 DataContext = new
                 {
                     WindowTitle = "Добавление проекта",
-                    ActualBudgetVisibility = Visibility.Collapsed
+                    ActualBudgetVisibility = Visibility.Collapsed,
+                    DeleteButtonVisibility = Visibility.Collapsed
                 };
-                DeleteText.Visibility = Visibility.Collapsed;   // ← явно скрываем (на всякий случай)
             }
 
             UpdateHeaderSafe();
@@ -67,7 +67,7 @@ namespace ProMos_PB.Windows
                     }
                     CmbClient.ItemsSource = _clients;
 
-                    // Бригады (добавляем пустой для null)
+                    // Бригады
                     _brigades.Add(new BrigadeModel { Id = 0, Name = "Не назначена" });
                     using (var cmd = new SQLiteCommand("SELECT Id, Name FROM Brigades ORDER BY Name", conn))
                     using (var reader = cmd.ExecuteReader())
@@ -94,6 +94,8 @@ namespace ProMos_PB.Windows
                             _seasonalities.Add(new SeasonalityModel { Id = reader.GetInt32(0), Name = reader.GetString(1) });
                     }
                     CmbSeasonality.ItemsSource = _seasonalities;
+                    CmbBrigade.SelectedIndex = 0;           // "Не назначена"
+                   
                 }
             }
             catch (Exception ex)
@@ -106,18 +108,23 @@ namespace ProMos_PB.Windows
         private void FillFields()
         {
             TxtName.Text = _project.Name;
-            TxtDescription.Text = GetDescription(); // Нужно добавить запрос для Description
+            TxtDescription.Text = GetDescription();
             CmbClient.SelectedValue = GetClientId();
             CmbBrigade.SelectedValue = GetBrigadeId() ?? 0;
             CmbStatus.SelectedValue = GetStatusId();
             CmbSeasonality.SelectedValue = GetSeasonalityId();
             TxtPlannedBudget.Text = _project.PlannedBudget.ToString();
+
+            // Даты в DatePicker
+            if (DateTime.TryParse(_project.StartDate, out DateTime start))
+                DpStartDate.SelectedDate = start;
+
+            if (DateTime.TryParse(_project.EndDate, out DateTime end))
+                DpEndDate.SelectedDate = end;
+
             TxtActualBudget.Text = _project.ActualBudget.ToString("N0") + " ₽";
-            TxtStartDate.Text = _project.StartDate;
-            TxtEndDate.Text = _project.EndDate;
         }
 
-        // Вспомогательные методы для загрузки дополнительных данных проекта (Description, Id'ы)
         private string GetDescription()
         {
             using (var conn = new SQLiteConnection(Database.ConnectionString))
@@ -194,29 +201,45 @@ namespace ProMos_PB.Windows
                 ShowError("Название проекта обязательно");
                 return;
             }
+
             if (CmbClient.SelectedValue == null)
             {
                 ShowError("Выберите заказчика");
                 return;
             }
+
             if (CmbStatus.SelectedValue == null)
             {
                 ShowError("Выберите статус");
                 return;
             }
+
             if (CmbSeasonality.SelectedValue == null)
             {
                 ShowError("Выберите сезонность");
                 return;
             }
+
+            // Бригада может быть не выбрана → это допустимо
+            // Но тогда brigadeId будет NULL в базе
+
             if (!decimal.TryParse(TxtPlannedBudget.Text, out decimal plannedBudget) || plannedBudget < 0)
             {
                 ShowError("Плановый бюджет должен быть положительным числом");
                 return;
             }
-            DateTime? startDate = ParseDate(TxtStartDate.Text);
-            DateTime? endDate = ParseDate(TxtEndDate.Text);
-            if (startDate.HasValue && endDate.HasValue && startDate > endDate)
+
+            // Валидация дат
+            if (!DpStartDate.SelectedDate.HasValue)
+            {
+                ShowError("Выберите дату начала проекта");
+                return;
+            }
+
+            DateTime startDate = DpStartDate.SelectedDate.Value;
+            DateTime? endDate = DpEndDate.SelectedDate;
+
+            if (endDate.HasValue && startDate > endDate.Value)
             {
                 ShowError("Дата начала не может быть позже даты окончания");
                 return;
@@ -228,45 +251,85 @@ namespace ProMos_PB.Windows
                 {
                     conn.Open();
                     string sql;
+                    int projectId;
+
                     if (_isEditMode)
                     {
                         sql = @"
-                            UPDATE Projects SET 
-                                Name = @name, 
-                                Description = @desc, 
-                                ClientId = @clientId, 
-                                BrigadeId = @brigadeId, 
-                                StatusId = @statusId, 
-                                SeasonalityId = @seasonId, 
-                                PlannedBudget = @planned, 
-                                StartDate = @start, 
-                                EndDate = @end 
-                            WHERE Id = @id";
+                    UPDATE Projects SET
+                        Name = @name,
+                        Description = @desc,
+                        ClientId = @clientId,
+                        BrigadeId = @brigadeId,
+                        StatusId = @statusId,
+                        SeasonalityId = @seasonId,
+                        PlannedBudget = @planned,
+                        StartDate = @start,
+                        EndDate = @end
+                    WHERE Id = @id";
+                        projectId = _project.Id;
                     }
                     else
                     {
                         sql = @"
-                            INSERT INTO Projects (Name, Description, ClientId, BrigadeId, StatusId, SeasonalityId, PlannedBudget, ActualBudget, StartDate, EndDate)
-                            VALUES (@name, @desc, @clientId, @brigadeId, @statusId, @seasonId, @planned, 0, @start, @end)";
+                    INSERT INTO Projects
+                    (Name, Description, ClientId, BrigadeId, StatusId, SeasonalityId, PlannedBudget, ActualBudget, StartDate, EndDate)
+                    VALUES (@name, @desc, @clientId, @brigadeId, @statusId, @seasonId, @planned, 0, @start, @end);
+                    SELECT last_insert_rowid();";
+                        projectId = 0;
                     }
+
                     using (var cmd = new SQLiteCommand(sql, conn))
                     {
                         cmd.Parameters.AddWithValue("@name", TxtName.Text.Trim());
-                        cmd.Parameters.AddWithValue("@desc", TxtDescription.Text.Trim());
+                        cmd.Parameters.AddWithValue("@desc", TxtDescription.Text?.Trim() ?? "");
                         cmd.Parameters.AddWithValue("@clientId", CmbClient.SelectedValue);
-                        var brigadeId = (int)CmbBrigade.SelectedValue;
-                        cmd.Parameters.AddWithValue("@brigadeId", brigadeId == 0 ? (object)DBNull.Value : brigadeId);
+
+                        // ─── Самое важное исправление ───────────────────────────────
+                        object brigadeParamValue;
+                        if (CmbBrigade.SelectedValue == null || Convert.ToInt32(CmbBrigade.SelectedValue) == 0)
+                        {
+                            brigadeParamValue = DBNull.Value;
+                        }
+                        else
+                        {
+                            brigadeParamValue = Convert.ToInt32(CmbBrigade.SelectedValue);
+                        }
+                        cmd.Parameters.AddWithValue("@brigadeId", brigadeParamValue);
+                        // ──────────────────────────────────────────────────────────────
+
                         cmd.Parameters.AddWithValue("@statusId", CmbStatus.SelectedValue);
                         cmd.Parameters.AddWithValue("@seasonId", CmbSeasonality.SelectedValue);
                         cmd.Parameters.AddWithValue("@planned", plannedBudget);
-                        cmd.Parameters.AddWithValue("@start", startDate?.ToString("yyyy-MM-dd") ?? (object)DBNull.Value);
-                        cmd.Parameters.AddWithValue("@end", endDate?.ToString("yyyy-MM-dd") ?? (object)DBNull.Value);
-                        if (_isEditMode)
-                            cmd.Parameters.AddWithValue("@id", _project.Id);
+                        cmd.Parameters.AddWithValue("@start", startDate.ToString("yyyy-MM-dd"));
 
-                        cmd.ExecuteNonQuery();
+                        object endParamValue = endDate.HasValue
+                            ? (object)endDate.Value.ToString("yyyy-MM-dd")
+                            : DBNull.Value;
+                        cmd.Parameters.AddWithValue("@end", endParamValue);
+
+                        if (_isEditMode)
+                        {
+                            cmd.Parameters.AddWithValue("@id", _project.Id);
+                            cmd.ExecuteNonQuery();
+                            projectId = _project.Id;
+                        }
+                        else
+                        {
+                            projectId = Convert.ToInt32(cmd.ExecuteScalar());
+                        }
                     }
+
+                    // Уведомление
+                    string projectName = TxtName.Text.Trim();
+                    string notificationType = _isEditMode ? "Прогресс" : "Новый объект";
+                    string message = _isEditMode
+                        ? "Изменён проект: " + projectName
+                        : "Добавлен новый проект: " + projectName;
+
+                    NotificationService.AddNotification(CurrentUser.Id, message, notificationType, projectId);
                 }
+
                 Close();
             }
             catch (Exception ex)
@@ -277,8 +340,9 @@ namespace ProMos_PB.Windows
 
         private void Delete_Click(object sender, MouseButtonEventArgs e)
         {
-            var result = MessageBox.Show("Вы уверены, что хотите удалить проект? Это действие нельзя отменить.", "Подтверждение удаления",
-                MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var result = MessageBox.Show("Вы уверены, что хотите удалить проект? Это действие нельзя отменить.",
+                "Подтверждение удаления", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
             if (result == MessageBoxResult.Yes)
             {
                 try
@@ -292,6 +356,15 @@ namespace ProMos_PB.Windows
                             cmd.ExecuteNonQuery();
                         }
                     }
+
+                    // Уведомление об удалении
+                    string projectName = TxtName.Text.Trim();
+                    if (string.IsNullOrEmpty(projectName)) projectName = "[без названия]";
+                    NotificationService.AddNotification(CurrentUser.Id,
+                        "Удалён проект: " + projectName,
+                        "Предупреждение",
+                        _project.Id);
+
                     Close();
                 }
                 catch (Exception ex)
@@ -299,15 +372,6 @@ namespace ProMos_PB.Windows
                     MessageBox.Show("Ошибка удаления: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
-        }
-
-        private DateTime? ParseDate(string dateStr)
-        {
-            if (string.IsNullOrWhiteSpace(dateStr)) return null;
-            if (DateTime.TryParseExact(dateStr, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out DateTime date))
-                return date;
-            ShowError("Неверный формат даты: используйте YYYY-MM-DD");
-            return null;
         }
 
         private void ShowError(string message)
@@ -318,18 +382,50 @@ namespace ProMos_PB.Windows
 
         private void UpdateHeaderSafe()
         {
-            if (HeaderFrame != null && HeaderFrame.Content is HeaderPage header)
+            if (HeaderFrame?.Content is HeaderPage header)
                 header.UpdateUserInfo();
+        }
+
+        // Визуальная валидация дат в реальном времени
+        private void DpStartDate_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            ValidateDates();
+        }
+
+        private void DpEndDate_SelectedDateChanged(object sender, SelectionChangedEventArgs e)
+        {
+            ValidateDates();
+        }
+
+        private void ValidateDates()
+        {
+            if (DpStartDate.SelectedDate.HasValue && DpEndDate.SelectedDate.HasValue)
+            {
+                if (DpStartDate.SelectedDate.Value > DpEndDate.SelectedDate.Value)
+                {
+                    DpEndDate.BorderBrush = System.Windows.Media.Brushes.Red;
+                    DpEndDate.ToolTip = "Дата окончания не может быть раньше даты начала";
+                }
+                else
+                {
+                    DpEndDate.ClearValue(DatePicker.BorderBrushProperty);
+                    DpEndDate.ToolTip = null;
+                }
+            }
+            else
+            {
+                DpEndDate.ClearValue(DatePicker.BorderBrushProperty);
+                DpEndDate.ToolTip = null;
+            }
         }
     }
 
     // Вспомогательные модели для ComboBox
-
     public class ClientModel
     {
         public int Id { get; set; }
         public string FIO { get; set; }
-        public override string ToString() => FIO;  // На всякий случай
+        public override string ToString() => FIO;
     }
 
     public class BrigadeModel
