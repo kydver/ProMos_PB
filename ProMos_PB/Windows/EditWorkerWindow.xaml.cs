@@ -63,7 +63,7 @@ namespace ProMos_PB.Windows
             TxtSpecialization.Text = _worker.Specialization == "—" ? "" : _worker.Specialization;
             TxtGrade.Text = _worker.Grade == "—" ? "" : _worker.Grade;
             CmbRole.SelectedValue = GetRoleId();
-            // Пароль не заполняем — при редактировании оставляем пустым (не меняем, если не ввели новый)
+            // Пароль не заполняем — при редактировании оставляем пустым
         }
 
         private int GetRoleId()
@@ -74,26 +74,38 @@ namespace ProMos_PB.Windows
                 using (var cmd = new SQLiteCommand("SELECT RoleId FROM Users WHERE Id = @id", conn))
                 {
                     cmd.Parameters.AddWithValue("@id", _worker.Id);
-                    return Convert.ToInt32(cmd.ExecuteScalar());
+                    var result = cmd.ExecuteScalar();
+                    return result != null ? Convert.ToInt32(result) : 0;
                 }
             }
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)
         {
+            StatusText.Visibility = Visibility.Collapsed;
+
             if (string.IsNullOrWhiteSpace(TxtFIO.Text))
             {
                 ShowError("ФИО обязательно");
                 return;
             }
+
             if (string.IsNullOrWhiteSpace(TxtLogin.Text))
             {
                 ShowError("Логин обязателен");
                 return;
             }
+
             if (CmbRole.SelectedValue == null)
             {
                 ShowError("Выберите роль");
+                return;
+            }
+
+            // Проверка уникальности логина
+            if (!IsLoginUnique(TxtLogin.Text.Trim(), _isEditMode ? _worker.Id : 0))
+            {
+                ShowError("Работник с таким логином уже существует. Выберите другой логин.");
                 return;
             }
 
@@ -111,12 +123,12 @@ namespace ProMos_PB.Windows
                                 Login = @login,
                                 RoleId = @roleId,
                                 Specialization = @spec,
-                                Grade = @grade
-                            WHERE Id = @id";
+                                Grade = @grade";
                         if (!string.IsNullOrWhiteSpace(TxtPassword.Password))
                         {
-                            sql = sql.Replace("SET", "SET Password = @pass,");
+                            sql += ", Password = @pass";
                         }
+                        sql += " WHERE Id = @id";
                     }
                     else
                     {
@@ -142,6 +154,7 @@ namespace ProMos_PB.Windows
                         cmd.ExecuteNonQuery();
                     }
                 }
+
                 Close();
             }
             catch (Exception ex)
@@ -150,10 +163,43 @@ namespace ProMos_PB.Windows
             }
         }
 
+        // Проверка уникальности логина (игнорируем текущего работника при редактировании)
+        private bool IsLoginUnique(string login, int excludeId)
+        {
+            try
+            {
+                using (var conn = new SQLiteConnection(Database.ConnectionString))
+                {
+                    conn.Open();
+                    string sql = "SELECT COUNT(*) FROM Users WHERE Login = @login";
+                    if (excludeId > 0)
+                    {
+                        sql += " AND Id != @id";
+                    }
+
+                    using (var cmd = new SQLiteCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@login", login);
+                        if (excludeId > 0)
+                            cmd.Parameters.AddWithValue("@id", excludeId);
+
+                        long count = Convert.ToInt64(cmd.ExecuteScalar());
+                        return count == 0;
+                    }
+                }
+            }
+            catch
+            {
+                // Если ошибка БД — считаем, что логин занят (чтобы не сохранять)
+                return false;
+            }
+        }
+
         private void Delete_Click(object sender, MouseButtonEventArgs e)
         {
             var result = MessageBox.Show("Вы уверены, что хотите удалить работника? Это действие нельзя отменить.",
                 "Подтверждение удаления", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
             if (result == MessageBoxResult.Yes)
             {
                 try

@@ -80,12 +80,43 @@ namespace ProMos_PB.Windows
         {
             Button btn = sender as Button;
             if (btn == null || btn.Tag == null) return;
-
             int projectId = Convert.ToInt32(btn.Tag);
 
-            // Открываем окно подробностей проекта (только просмотр)
-            ProjectDetailsWindow details = new ProjectDetailsWindow(projectId, isReadOnly: true);
+            ProjectDetailsWindow details = new ProjectDetailsWindow(projectId);
             details.ShowDialog();
+        }
+
+
+        private void RemoveFromMyProjects_Click(object sender, RoutedEventArgs e)
+        {
+            Button btn = sender as Button;
+            int projectId = Convert.ToInt32(btn.Tag);
+
+            if (MessageBox.Show("Удалить проект из ваших \"Мои проекты\"?\nСмены на него больше не будут доступны для назначения.",
+                                "Удаление проекта", MessageBoxButton.YesNo) != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                using (var conn = new SQLiteConnection(Database.ConnectionString))
+                {
+                    conn.Open();
+                    string sql = "DELETE FROM ProjectMembers WHERE ProjectId = @pid AND UserId = @uid";
+                    using (var cmd = new SQLiteCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@pid", projectId);
+                        cmd.Parameters.AddWithValue("@uid", CurrentUser.Id);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                LoadMyProjects(); // обновить список
+                MessageBox.Show("Проект удалён из ваших проектов.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка удаления:\n" + ex.Message);
+            }
         }
     }
 

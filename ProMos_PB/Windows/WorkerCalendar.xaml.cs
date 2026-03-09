@@ -27,7 +27,6 @@ namespace ProMos_PB.Windows
         private void LoadWorkDaysForCurrentMonth()
         {
             _workDays.Clear();
-
             DateTime start = new DateTime(_currentMonth.Year, _currentMonth.Month, 1);
             DateTime end = start.AddMonths(1).AddDays(-1);
 
@@ -55,22 +54,22 @@ namespace ProMos_PB.Windows
                 while (reader.Read())
                 {
                     DateTime date = DateTime.Parse(reader.GetString(0));
-
                     int? pid = null;
                     if (!reader.IsDBNull(1))
                     {
                         pid = reader.GetInt32(1);
                     }
 
-                    WorkDayInfo info = new WorkDayInfo();
-                    info.ProjectId = pid;
-                    info.ProjectName = (pid.HasValue) ? reader.GetString(2) : null;
-                    info.ClientName = (pid.HasValue) ? reader.GetString(3) : null;
-                    info.Description = (pid.HasValue && !reader.IsDBNull(4)) ? reader.GetString(4) : null;
+                    WorkDayInfo info = new WorkDayInfo
+                    {
+                        ProjectId = pid,
+                        ProjectName = pid.HasValue ? reader.GetString(2) : null,
+                        ClientName = pid.HasValue ? reader.GetString(3) : null,
+                        Description = pid.HasValue && !reader.IsDBNull(4) ? reader.GetString(4) : null
+                    };
 
                     _workDays.Add(date, info);
                 }
-
                 reader.Close();
             }
             catch (Exception ex)
@@ -106,11 +105,11 @@ namespace ProMos_PB.Windows
             {
                 DateTime date = new DateTime(_currentMonth.Year, _currentMonth.Month, d);
                 bool hasShift = _workDays.ContainsKey(date);
-                bool isToday = (date.Date == DateTime.Today.Date);
+                bool isToday = date.Date == DateTime.Today.Date;
 
                 Border card = CreateDayCard(date, hasShift, isToday);
 
-                card.PreviewMouseLeftButtonDown += delegate (object s, MouseButtonEventArgs e)
+                card.PreviewMouseLeftButtonDown += (s, e) =>
                 {
                     if (e.ClickCount == 2)
                     {
@@ -125,25 +124,31 @@ namespace ProMos_PB.Windows
 
         private Border CreateDayCard(DateTime date, bool hasShift, bool isToday)
         {
-            Border card = new Border();
-            card.Width = 80;
-            card.Height = 80;
-            card.Margin = new Thickness(4);
-            card.CornerRadius = new CornerRadius(40);
-            card.Background = Brushes.White;
-            card.BorderBrush = Brushes.LightGray;
-            card.BorderThickness = new Thickness(1);
+            Border card = new Border
+            {
+                Width = 80,
+                Height = 80,
+                Margin = new Thickness(4),
+                CornerRadius = new CornerRadius(40),
+                Background = Brushes.White,
+                BorderBrush = Brushes.LightGray,
+                BorderThickness = new Thickness(1)
+            };
 
-            DropShadowEffect shadow = new DropShadowEffect();
-            shadow.BlurRadius = 8;
-            shadow.ShadowDepth = 2;
-            shadow.Opacity = 0.15;
-            shadow.Color = Colors.Black;
+            DropShadowEffect shadow = new DropShadowEffect
+            {
+                BlurRadius = 8,
+                ShadowDepth = 2,
+                Opacity = 0.15,
+                Color = Colors.Black
+            };
             card.Effect = shadow;
 
-            Ellipse circle = new Ellipse();
-            circle.Width = 64;
-            circle.Height = 64;
+            Ellipse circle = new Ellipse
+            {
+                Width = 64,
+                Height = 64
+            };
 
             if (hasShift)
             {
@@ -164,13 +169,15 @@ namespace ProMos_PB.Windows
                 circle.StrokeThickness = 0;
             }
 
-            TextBlock text = new TextBlock();
-            text.Text = date.Day.ToString();
-            text.FontSize = 20;
-            text.FontWeight = FontWeights.Bold;
-            text.Foreground = hasShift ? Brushes.White : Brushes.Black;
-            text.HorizontalAlignment = HorizontalAlignment.Center;
-            text.VerticalAlignment = VerticalAlignment.Center;
+            TextBlock text = new TextBlock
+            {
+                Text = date.Day.ToString(),
+                FontSize = 20,
+                FontWeight = FontWeights.Bold,
+                Foreground = hasShift ? Brushes.White : Brushes.Black,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
 
             Grid g = new Grid();
             g.Children.Add(circle);
@@ -189,9 +196,10 @@ namespace ProMos_PB.Windows
         {
             if (!hasShift)
             {
+                // Свободный день → выбор проекта (только свои)
                 SelectProjectForDayWindow dlg = new SelectProjectForDayWindow(date);
                 bool? result = dlg.ShowDialog();
-                if (result.HasValue && result.Value)
+                if (result == true)
                 {
                     LoadWorkDaysForCurrentMonth();
                     UpdateCalendar();
@@ -200,22 +208,26 @@ namespace ProMos_PB.Windows
             }
             else
             {
+                // Есть смена
                 if (date.Date <= DateTime.Today.Date)
                 {
-                    // Прошедший день — отчёт (заглушка)
-                    MessageBox.Show("Открывается окно отчёта за день: " + date.ToShortDateString(),
-                                    "Отчёт за день");
+                    // Сегодня или прошлое → отчёт за день
+                    WorkerDailyReportWindow report = new WorkerDailyReportWindow(date);
+                    report.ShowDialog();
 
-                    // Когда будет готово окно, замени на:
-                     WorkerDailyReportWindow report = new WorkerDailyReportWindow(date);
-                     report.ShowDialog();
-
+                    // После отчёта обновляем календарь
                     LoadWorkDaysForCurrentMonth();
                     UpdateCalendar();
                 }
                 else
                 {
-                    ShowShiftInfoAndCancel(date);
+                    // Будущее → подробности проекта + возможность отмены смены
+                    ProjectDetailsWindow details = new ProjectDetailsWindow(_workDays[date].ProjectId.Value, date);
+                    details.ShowDialog();
+
+                    // После закрытия обновляем календарь (на случай отмены смены)
+                    LoadWorkDaysForCurrentMonth();
+                    UpdateCalendar();
                 }
             }
         }
@@ -225,67 +237,78 @@ namespace ProMos_PB.Windows
             if (!_workDays.ContainsKey(date)) return;
             WorkDayInfo info = _workDays[date];
 
-            Window win = new Window();
-            win.Title = "Информация о смене";
-            win.Width = 420;
-            win.Height = 320;
-            win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            win.Owner = this;
-            win.ResizeMode = ResizeMode.NoResize;
-            win.Background = (Brush)FindResource("Background");
-            win.WindowStyle = WindowStyle.SingleBorderWindow;
+            Window win = new Window
+            {
+                Title = "Информация о смене",
+                Width = 420,
+                Height = 320,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Owner = this,
+                ResizeMode = ResizeMode.NoResize,
+                Background = FindResource("Background") as Brush,
+                WindowStyle = WindowStyle.SingleBorderWindow
+            };
 
-            Grid grid = new Grid();
-            grid.Margin = new Thickness(24);
+            Grid grid = new Grid { Margin = new Thickness(24) };
 
             RowDefinition rd;
-            rd = new RowDefinition(); rd.Height = GridLength.Auto; grid.RowDefinitions.Add(rd);
-            rd = new RowDefinition(); rd.Height = GridLength.Auto; grid.RowDefinitions.Add(rd);
-            rd = new RowDefinition(); rd.Height = GridLength.Auto; grid.RowDefinitions.Add(rd);
-            rd = new RowDefinition(); rd.Height = GridLength.Auto; grid.RowDefinitions.Add(rd);
-            rd = new RowDefinition(); rd.Height = new GridLength(1, GridUnitType.Star); grid.RowDefinitions.Add(rd);
-            rd = new RowDefinition(); rd.Height = GridLength.Auto; grid.RowDefinitions.Add(rd);
+            rd = new RowDefinition { Height = GridLength.Auto }; grid.RowDefinitions.Add(rd);
+            rd = new RowDefinition { Height = GridLength.Auto }; grid.RowDefinitions.Add(rd);
+            rd = new RowDefinition { Height = GridLength.Auto }; grid.RowDefinitions.Add(rd);
+            rd = new RowDefinition { Height = GridLength.Auto }; grid.RowDefinitions.Add(rd);
+            rd = new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }; grid.RowDefinitions.Add(rd);
+            rd = new RowDefinition { Height = GridLength.Auto }; grid.RowDefinitions.Add(rd);
 
-            TextBlock tbDate = new TextBlock();
-            tbDate.Text = "Смена на " + date.ToString("dd MMMM yyyy");
-            tbDate.FontSize = 18;
-            tbDate.FontWeight = FontWeights.Bold;
-            tbDate.Foreground = (Brush)FindResource("Primary");
-            tbDate.Margin = new Thickness(0, 0, 0, 16);
+            TextBlock tbDate = new TextBlock
+            {
+                Text = "Смена на " + date.ToString("dd MMMM yyyy"),
+                FontSize = 18,
+                FontWeight = FontWeights.Bold,
+                Foreground = FindResource("Primary") as Brush,
+                Margin = new Thickness(0, 0, 0, 16)
+            };
             Grid.SetRow(tbDate, 0);
             grid.Children.Add(tbDate);
 
-            TextBlock tbProject = new TextBlock();
-            tbProject.Text = "Проект: " + ((info.ProjectName != null) ? info.ProjectName : "—");
-            tbProject.FontSize = 14;
-            tbProject.Margin = new Thickness(0, 0, 0, 8);
+            TextBlock tbProject = new TextBlock
+            {
+                Text = "Проект: " + (info.ProjectName ?? "—"),
+                FontSize = 14,
+                Margin = new Thickness(0, 0, 0, 8)
+            };
             Grid.SetRow(tbProject, 1);
             grid.Children.Add(tbProject);
 
-            TextBlock tbClient = new TextBlock();
-            tbClient.Text = "Клиент: " + ((info.ClientName != null) ? info.ClientName : "—");
-            tbClient.FontSize = 14;
-            tbClient.Margin = new Thickness(0, 0, 0, 8);
+            TextBlock tbClient = new TextBlock
+            {
+                Text = "Клиент: " + (info.ClientName ?? "—"),
+                FontSize = 14,
+                Margin = new Thickness(0, 0, 0, 8)
+            };
             Grid.SetRow(tbClient, 2);
             grid.Children.Add(tbClient);
 
-            TextBlock tbDesc = new TextBlock();
-            tbDesc.Text = "Описание:\n" + ((info.Description != null) ? info.Description : "Нет описания");
-            tbDesc.FontSize = 13;
-            tbDesc.TextWrapping = TextWrapping.Wrap;
-            tbDesc.Margin = new Thickness(0, 0, 0, 24);
+            TextBlock tbDesc = new TextBlock
+            {
+                Text = "Описание:\n" + (info.Description ?? "Нет описания"),
+                FontSize = 13,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 24)
+            };
             Grid.SetRow(tbDesc, 3);
             grid.Children.Add(tbDesc);
 
-            Button btnCancel = new Button();
-            btnCancel.Content = "Отменить смену";
-            btnCancel.Width = 180;
-            btnCancel.Height = 44;
-            btnCancel.Style = (Style)FindResource("ModernButton");
-            btnCancel.Background = new SolidColorBrush(Color.FromRgb(216, 54, 54));
-            btnCancel.Foreground = Brushes.White;
+            Button btnCancel = new Button
+            {
+                Content = "Отменить смену",
+                Width = 180,
+                Height = 44,
+                Style = FindResource("ModernButton") as Style,
+                Background = new SolidColorBrush(Color.FromRgb(216, 54, 54)),
+                Foreground = Brushes.White
+            };
 
-            btnCancel.Click += delegate (object s, RoutedEventArgs e)
+            btnCancel.Click += (s, ev) =>
             {
                 MessageBoxResult result = MessageBox.Show(
                     "Отменить смену на " + date.ToString("dd.MM.yyyy") + "?\nЭто действие нельзя отменить.",
@@ -319,10 +342,12 @@ namespace ProMos_PB.Windows
                 conn.Open();
 
                 string sql = "DELETE FROM WorkCalendar WHERE UserId = @uid AND WorkDate = @dt";
-                SQLiteCommand cmd = new SQLiteCommand(sql, conn);
-                cmd.Parameters.AddWithValue("@uid", CurrentUser.Id);
-                cmd.Parameters.AddWithValue("@dt", date.ToString("yyyy-MM-dd"));
-                cmd.ExecuteNonQuery();
+                using (SQLiteCommand cmd = new SQLiteCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@uid", CurrentUser.Id);
+                    cmd.Parameters.AddWithValue("@dt", date.ToString("yyyy-MM-dd"));
+                    cmd.ExecuteNonQuery();
+                }
             }
             catch (Exception ex)
             {
@@ -332,7 +357,8 @@ namespace ProMos_PB.Windows
             {
                 if (conn != null)
                 {
-                    if (conn.State != System.Data.ConnectionState.Closed) conn.Close();
+                    if (conn.State != System.Data.ConnectionState.Closed)
+                        conn.Close();
                     conn.Dispose();
                 }
             }
@@ -341,16 +367,13 @@ namespace ProMos_PB.Windows
         private void SendShiftNotification(DateTime date, bool isAssign)
         {
             string action = isAssign ? "назначил" : "отменил";
-
             string projectName = "без проекта";
             if (_workDays.ContainsKey(date) && _workDays[date].ProjectName != null)
             {
                 projectName = _workDays[date].ProjectName;
             }
 
-            string msg = "Рабочий " + CurrentUser.FullName + " " + action +
-                         " смену на " + date.ToString("dd.MM.yyyy") +
-                         " на проекте «" + projectName + "»";
+            string msg = $"Рабочий {CurrentUser.FullName} {action} смену на {date:dd.MM.yyyy} на проекте «{projectName}»";
 
             SQLiteConnection conn = null;
             try
@@ -359,46 +382,46 @@ namespace ProMos_PB.Windows
                 conn.Open();
 
                 string sqlAdmins = "SELECT Id FROM Users WHERE RoleId = (SELECT Id FROM Roles WHERE Name = 'Администратор')";
-                SQLiteCommand cmdAdmins = new SQLiteCommand(sqlAdmins, conn);
-                SQLiteDataReader reader = cmdAdmins.ExecuteReader();
-
-                List<int> adminIds = new List<int>();
-                while (reader.Read())
+                using (SQLiteCommand cmdAdmins = new SQLiteCommand(sqlAdmins, conn))
+                using (SQLiteDataReader reader = cmdAdmins.ExecuteReader())
                 {
-                    adminIds.Add(reader.GetInt32(0));
-                }
-                reader.Close();
-
-                foreach (int adminId in adminIds)
-                {
-                    string sqlInsert = @"
-                        INSERT INTO Notifications (UserId, Message, Type, RelatedProjectId, IsRead)
-                        VALUES (@uid, @msg, 'Смена', @pid, 0)";
-
-                    SQLiteCommand cmd = new SQLiteCommand(sqlInsert, conn);
-                    cmd.Parameters.AddWithValue("@uid", adminId);
-                    cmd.Parameters.AddWithValue("@msg", msg);
-
-                    object pidValue = DBNull.Value;
-                    if (_workDays.ContainsKey(date) && _workDays[date].ProjectId.HasValue)
+                    List<int> adminIds = new List<int>();
+                    while (reader.Read())
                     {
-                        pidValue = _workDays[date].ProjectId.Value;
+                        adminIds.Add(reader.GetInt32(0));
                     }
-                    cmd.Parameters.AddWithValue("@pid", pidValue);
 
-                    cmd.ExecuteNonQuery();
+                    foreach (int adminId in adminIds)
+                    {
+                        string sqlInsert = @"
+                            INSERT INTO Notifications (UserId, Message, Type, RelatedProjectId, IsRead)
+                            VALUES (@uid, @msg, 'Смена', @pid, 0)";
+
+                        using (SQLiteCommand cmd = new SQLiteCommand(sqlInsert, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@uid", adminId);
+                            cmd.Parameters.AddWithValue("@msg", msg);
+                            object pidValue = DBNull.Value;
+                            if (_workDays.ContainsKey(date) && _workDays[date].ProjectId.HasValue)
+                            {
+                                pidValue = _workDays[date].ProjectId.Value;
+                            }
+                            cmd.Parameters.AddWithValue("@pid", pidValue);
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Не удалось отправить уведомление администраторам:\n" + ex.Message,
-                                "Предупреждение");
+                MessageBox.Show("Не удалось отправить уведомление администраторам:\n" + ex.Message, "Предупреждение");
             }
             finally
             {
                 if (conn != null)
                 {
-                    if (conn.State != System.Data.ConnectionState.Closed) conn.Close();
+                    if (conn.State != System.Data.ConnectionState.Closed)
+                        conn.Close();
                     conn.Dispose();
                 }
             }
@@ -421,9 +444,9 @@ namespace ProMos_PB.Windows
 
     public class WorkDayInfo
     {
-        public int? ProjectId;
-        public string ProjectName;
-        public string ClientName;
-        public string Description;
+        public int? ProjectId { get; set; }
+        public string ProjectName { get; set; }
+        public string ClientName { get; set; }
+        public string Description { get; set; }
     }
 }

@@ -166,7 +166,7 @@ namespace ProMos_PB.Windows
                 _lastSelectedBorder.Effect = null;
             }
 
-            border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F0F0F0"));
+        
             border.Effect = new DropShadowEffect { Color = Colors.Red, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.5 };
 
             _lastSelectedBorder = border;

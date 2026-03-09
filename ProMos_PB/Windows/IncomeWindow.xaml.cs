@@ -42,11 +42,9 @@ namespace ProMos_PB.Windows
                     }
                 }
 
-                // Добавляем "Все доходы" в начало списка
-                projects.Insert(0, new IncomeProjectShort { Id = 0, Name = "Все доходы" });
+             
 
-                CmbFilterProject.ItemsSource = projects;
-                CmbFilterProject.SelectedIndex = 0; // по умолчанию "Все доходы"
+               
             }
             catch (Exception ex)
             {
@@ -69,25 +67,6 @@ namespace ProMos_PB.Windows
                         WHERE 1=1";
 
                     var cmd = new SQLiteCommand(sql, conn);
-
-                    // Фильтр только если выбран реальный проект (Id != 0)
-                    if (CmbFilterProject.SelectedValue != null && Convert.ToInt32(CmbFilterProject.SelectedValue) != 0)
-                    {
-                        sql += " AND i.ProjectId = @projectId";
-                        cmd.Parameters.AddWithValue("@projectId", CmbFilterProject.SelectedValue);
-                    }
-
-                    if (DpFrom.SelectedDate.HasValue)
-                    {
-                        sql += " AND i.IncomeDate >= @from";
-                        cmd.Parameters.AddWithValue("@from", DpFrom.SelectedDate.Value.ToString("yyyy-MM-dd"));
-                    }
-
-                    if (DpTo.SelectedDate.HasValue)
-                    {
-                        sql += " AND i.IncomeDate <= @to";
-                        cmd.Parameters.AddWithValue("@to", DpTo.SelectedDate.Value.ToString("yyyy-MM-dd"));
-                    }
 
                     sql += " ORDER BY i.IncomeDate DESC";
                     cmd.CommandText = sql;

@@ -11,7 +11,7 @@ namespace ProMos_PB.Windows
     {
         private IncomeModel _income;
         private bool _isEditMode;
-        private List<ProjectShort> _projects = new List<ProjectShort>();
+        private List<IncomeProjectShort1> _projects = new List<IncomeProjectShort1>();
 
         public EditIncomeWindow(IncomeModel income)
         {
@@ -41,6 +41,8 @@ namespace ProMos_PB.Windows
         {
             try
             {
+                _projects.Clear();
+
                 using (var conn = new SQLiteConnection(Database.ConnectionString))
                 {
                     conn.Open();
@@ -49,15 +51,19 @@ namespace ProMos_PB.Windows
                     {
                         while (reader.Read())
                         {
-                            _projects.Add(new ProjectShort
+                            _projects.Add(new IncomeProjectShort1
                             {
                                 Id = reader.GetInt32(0),
-                                Name = reader.GetString(1)
+                                Name = reader.IsDBNull(1) ? "Без названия" : reader.GetString(1)
                             });
                         }
                     }
                 }
+
+                // Один раз присваиваем ItemsSource — без null и без Refresh
                 CmbProject.ItemsSource = _projects;
+                CmbProject.DisplayMemberPath = "Name";
+                CmbProject.SelectedValuePath = "Id";
             }
             catch (Exception ex)
             {
@@ -68,7 +74,14 @@ namespace ProMos_PB.Windows
 
         private void FillFields()
         {
-            CmbProject.SelectedValue = _income.ProjectId;
+            if (_income == null) return;
+
+            // Выбор проекта по Id — безопасно
+            if (_income.ProjectId > 0)
+            {
+                CmbProject.SelectedValue = _income.ProjectId;
+            }
+
             TxtAmount.Text = _income.Amount.ToString("N0");
 
             if (DateTime.TryParse(_income.IncomeDate, out DateTime date))
@@ -128,6 +141,7 @@ namespace ProMos_PB.Windows
                         cmd.Parameters.AddWithValue("@amount", amount);
                         cmd.Parameters.AddWithValue("@date", DpIncomeDate.SelectedDate.Value.ToString("yyyy-MM-dd"));
                         cmd.Parameters.AddWithValue("@comment", TxtComment.Text.Trim());
+
                         if (_isEditMode)
                             cmd.Parameters.AddWithValue("@id", _income.Id);
                         else
@@ -164,6 +178,7 @@ namespace ProMos_PB.Windows
                             cmd.ExecuteNonQuery();
                         }
                     }
+
                     DialogResult = true;
                     Close();
                 }
@@ -187,6 +202,13 @@ namespace ProMos_PB.Windows
         }
     }
 
-    // Модель дохода (если ещё не определена где-то отдельно)
-  
+    // Переименованная модель специально для этого окна — без конфликтов
+    public class IncomeProjectShort1
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+
+        // Это гарантирует, что в ComboBox будет название, даже если DisplayMemberPath слетит
+        public override string ToString() => Name ?? "Без названия";
+    }
 }

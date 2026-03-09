@@ -207,7 +207,11 @@ namespace ProMos_PB.Windows
             {
                 try
                 {
-                    var detailsWindow = new ProjectDetailsWindow(p.Id, true);
+                    // Было:
+                    // var detailsWindow = new ProjectDetailsWindow(p.Id, true);
+
+                    // Стало:
+                    var detailsWindow = new ProjectDetailsWindow(p.Id);
                     detailsWindow.Owner = this;
                     detailsWindow.ShowDialog();
                 }

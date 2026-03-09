@@ -51,33 +51,7 @@
                 </StackPanel>
 
                 <!-- Фильтры -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <StackPanel Orientation="Vertical" Margin="0,0,20,0">
-                        <TextBlock Text="Проект" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                        <ComboBox x:Name="CmbFilterProject" Width="250"
-                                  Style="{StaticResource ModernComboBox}"
-                                  DisplayMemberPath="Name" SelectedValuePath="Id"
-                                  SelectionChanged="Filter_Changed"/>
-                    </StackPanel>
-
-                    <StackPanel Orientation="Vertical">
-                        <TextBlock Text="Период" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                        <StackPanel Orientation="Horizontal">
-                            <DatePicker x:Name="DpFrom" Width="140" 
-                                        Style="{StaticResource ModernDatePicker}"
-                                        SelectedDateChanged="Filter_Changed"/>
-                            <TextBlock Text="—" Margin="10,0" VerticalAlignment="Center"/>
-                            <DatePicker x:Name="DpTo" Width="140" 
-                                        Style="{StaticResource ModernDatePicker}"
-                                        SelectedDateChanged="Filter_Changed"/>
-                        </StackPanel>
-                    </StackPanel>
-
-                    <Button Content="Обновить" 
-                            Style="{StaticResource ModernButton}"
-                            Width="120" Margin="20,25,0,0" 
-                            Click="Refresh_Click"/>
-                </StackPanel>
+                
             </Grid>
         </Border>
 

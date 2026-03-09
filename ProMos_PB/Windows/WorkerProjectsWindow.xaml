@@ -102,9 +102,8 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
+               
 
-                <!-- Подвал -->
-          
             </Grid>
         </Border>
     </Grid>

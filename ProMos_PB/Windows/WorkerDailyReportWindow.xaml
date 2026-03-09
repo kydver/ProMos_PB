@@ -85,26 +85,27 @@
                                   Height="44"/>
                     </GroupBox>
 
-                    <GroupBox Header="Использованные материалы (опционально)" Margin="0,0,0,24">
+                    <GroupBox Header="Использованные материалы" Margin="0,0,0,24">
                         <GroupBox.HeaderTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
                             </DataTemplate>
                         </GroupBox.HeaderTemplate>
-                        <StackPanel Margin="0,8,0,0">
-                            <TextBlock Text="Если использовали материалы — укажите ниже (можно позже расширить):"
-                                       Foreground="{StaticResource MutedText}"
-                                       Margin="0,0,0,8"/>
-                            <TextBox x:Name="MaterialsUsedText"
-                                     Style="{StaticResource ModernTextBox}"
-                                     Height="80"
-                                     TextWrapping="Wrap"
-                                     AcceptsReturn="True"
-                                     Padding="12"
-                                     Text="Например:&#x0a;Кабель КСПВ 2×0,75 — 120 м&#x0a;Извещатель ИП 212-141 — 15 шт"/>
+                        <StackPanel x:Name="MaterialsPanel" Margin="0,8,0,0">
+                            <!-- Здесь будут динамически добавляться строки с ComboBox + TextBox -->
+                            <TextBlock Text="Если использовали материалы — добавьте их ниже:"
+                   Foreground="{StaticResource MutedText}"
+                   Margin="0,0,0,12"/>
+                            <!-- Кнопка добавления материала -->
+                            <Button Content="+ Добавить материал"
+                                    Margin="0,0,0,10"
+                Width="180"
+                Height="44"
+                HorizontalAlignment="Left"
+                Style="{StaticResource ModernButton}"
+                Click="AddMaterialRow_Click"/>
                         </StackPanel>
                     </GroupBox>
-
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
                         <Button x:Name="SaveReport"
                                 Content="Сохранить отчёт"

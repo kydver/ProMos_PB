@@ -11,7 +11,7 @@ namespace ProMos_PB.Windows
     {
         private ExpenseViewModel _expense;
         private bool _isEditMode;
-        private List<ProjectShort> _projects = new List<ProjectShort>();
+        private List<ExpenseProjectShort> _projects = new List<ExpenseProjectShort>(); // ← переименовал, чтобы не конфликтовал
         private List<CategoryModel> _categories = new List<CategoryModel>();
 
         public EditExpenseWindow(ExpenseViewModel expense)
@@ -19,9 +19,7 @@ namespace ProMos_PB.Windows
             InitializeComponent();
             _expense = expense;
             _isEditMode = expense != null;
-
             LoadData();
-
             if (_isEditMode)
             {
                 Title = "Редактирование расхода";
@@ -33,7 +31,6 @@ namespace ProMos_PB.Windows
                 Title = "Добавление расхода";
                 DataContext = new { WindowTitle = "Добавление расхода", DeleteButtonVisibility = Visibility.Collapsed };
             }
-
             UpdateHeaderSafe();
         }
 
@@ -45,23 +42,47 @@ namespace ProMos_PB.Windows
                 {
                     conn.Open();
 
-                    // Проекты
+                    // Проекты — загружаем и сразу присваиваем
+                    _projects.Clear();
                     using (var cmd = new SQLiteCommand("SELECT Id, Name FROM Projects ORDER BY Name", conn))
                     using (var reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
-                            _projects.Add(new ProjectShort { Id = reader.GetInt32(0), Name = reader.GetString(1) });
+                        {
+                            _projects.Add(new ExpenseProjectShort
+                            {
+                                Id = reader.GetInt32(0),
+                                Name = reader.IsDBNull(1) ? "Без названия" : reader.GetString(1)
+                            });
+                        }
                     }
+
+                    // Принудительное обновление ComboBox проектов
+                    CmbProject.ItemsSource = null;
                     CmbProject.ItemsSource = _projects;
+                    CmbProject.DisplayMemberPath = "Name";
+                    CmbProject.SelectedValuePath = "Id";
 
                     // Категории
+                    _categories.Clear();
                     using (var cmd = new SQLiteCommand("SELECT Id, Name FROM ExpenseCategories ORDER BY Name", conn))
                     using (var reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
-                            _categories.Add(new CategoryModel { Id = reader.GetInt32(0), Name = reader.GetString(1) });
+                        {
+                            _categories.Add(new CategoryModel
+                            {
+                                Id = reader.GetInt32(0),
+                                Name = reader.IsDBNull(1) ? "Без названия" : reader.GetString(1)
+                            });
+                        }
                     }
+
+                    // Принудительное обновление ComboBox категорий
+                    CmbCategory.ItemsSource = null;
                     CmbCategory.ItemsSource = _categories;
+                    CmbCategory.DisplayMemberPath = "Name";
+                    CmbCategory.SelectedValuePath = "Id";
                 }
             }
             catch (Exception ex)
@@ -73,11 +94,12 @@ namespace ProMos_PB.Windows
 
         private void FillFields()
         {
+            if (_expense == null) return;
+
             CmbProject.SelectedValue = _expense.ProjectId;
             CmbCategory.SelectedValue = _expense.CategoryId;
             TxtAmount.Text = _expense.Amount.ToString("N0");
 
-            // Дата теперь в DatePicker
             if (DateTime.TryParse(_expense.ExpenseDate, out DateTime expenseDate))
             {
                 DpExpenseDate.SelectedDate = expenseDate;
@@ -197,14 +219,21 @@ namespace ProMos_PB.Windows
         }
     }
 
-   
+    // Переименованная модель проектов — чтобы не конфликтовала с другими окнами
+    public class ExpenseProjectShort
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+
+        // Это гарантирует нормальное отображение в ComboBox
+        public override string ToString() => Name ?? "Без названия";
+    }
+
     public class CategoryModel
     {
         public int Id { get; set; }
         public string Name { get; set; }
 
-        public override string ToString() => Name;
+        public override string ToString() => Name ?? "Без названия";
     }
-
-    
 }
