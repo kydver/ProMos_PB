@@ -3,174 +3,565 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:pages="clr-namespace:ProMos_PB.Pages"
         Title="Подробности проекта"
-        MinHeight="720" MinWidth="1000"
+        MinHeight="720"
+        MinWidth="1000"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource Background}"
         ResizeMode="CanResizeWithGrip">
+
     <Grid>
+
         <Grid.RowDefinitions>
             <RowDefinition Height="80"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Хедер -->
+        <!-- ========================= -->
+        <!-- HEADER -->
+        <!-- ========================= -->
+
         <Frame x:Name="HeaderFrame"
                Grid.Row="0"
                Source="/Pages/HeaderPage.xaml"
                NavigationUIVisibility="Hidden"
                Background="{StaticResource Primary}"/>
 
-        <!-- Основная карточка -->
+        <!-- ========================= -->
+        <!-- MAIN CONTENT -->
+        <!-- ========================= -->
+
         <Border Grid.Row="1"
                 Background="{StaticResource Card}"
                 Margin="32"
-                CornerRadius="16"
-                Padding="24">
+                CornerRadius="18"
+                Padding="28">
+
             <Border.Effect>
-                <DropShadowEffect Color="#000000" Direction="320" ShadowDepth="4" BlurRadius="16" Opacity="0.18"/>
+                <DropShadowEffect Color="#000000"
+                                  Direction="320"
+                                  ShadowDepth="4"
+                                  BlurRadius="18"
+                                  Opacity="0.18"/>
             </Border.Effect>
 
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel>
-                    <!-- Заголовок проекта -->
-                    <TextBlock x:Name="TxtProjectName"
-                               FontSize="28"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource Primary}"
-                               Margin="0,0,0,24"/>
 
-                    <!-- Основная информация -->
-                    <Border Background="#F8F8F8" CornerRadius="12" Padding="20" Margin="0,0,0,24">
+                <StackPanel>
+
+                    <!-- ========================= -->
+                    <!-- TOP PANEL -->
+                    <!-- ========================= -->
+
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,0,0,24">
+
+                        <Button Content="← Назад"
+                                Style="{StaticResource ModernButton}"
+                                Background="#666666"
+                                Padding="20,8"
+                                Height="38"
+                                Margin="0,5,16,0"
+                                Click="Close_Click"
+                                VerticalAlignment="Top"/>
+
+                        <StackPanel>
+
+                            <TextBlock x:Name="TxtProjectName"
+                                       FontSize="30"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource Primary}"/>
+
+                            <TextBlock Text="Детальная информация по проекту"
+                                       Margin="2,4,0,0"
+                                       FontSize="14"
+                                       Foreground="{StaticResource MutedText}"/>
+
+                        </StackPanel>
+
+                    </StackPanel>
+
+                    <!-- ========================= -->
+                    <!-- MAIN INFO -->
+                    <!-- ========================= -->
+
+                    <Border Background="#F8F8F8"
+                            CornerRadius="16"
+                            Padding="24"
+                            Margin="0,0,0,24">
+
                         <Border.Effect>
-                            <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.12"/>
+                            <DropShadowEffect BlurRadius="10"
+                                              ShadowDepth="2"
+                                              Opacity="0.12"/>
                         </Border.Effect>
+
                         <Grid>
+
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
+
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,16,16">
-                                <TextBlock Text="Заказчик" FontWeight="SemiBold" Foreground="{StaticResource MutedText}" FontSize="14"/>
-                                <TextBlock x:Name="TxtClient" FontSize="16" Margin="0,4,0,0"/>
+                            <!-- LEFT COLUMN -->
+
+                            <StackPanel Grid.Row="0"
+                                        Grid.Column="0"
+                                        Margin="0,0,20,18">
+
+                                <TextBlock Text="Заказчик"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedText}"
+                                           FontSize="13"/>
+
+                                <TextBlock x:Name="TxtClient"
+                                           FontSize="17"
+                                           Margin="0,6,0,0"
+                                           Foreground="{StaticResource Text}"/>
+
                             </StackPanel>
 
-                            <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,16">
-                                <TextBlock Text="Бригада" FontWeight="SemiBold" Foreground="{StaticResource MutedText}" FontSize="14"/>
-                                <TextBlock x:Name="TxtBrigade" FontSize="16" Margin="0,4,0,0"/>
+                            <StackPanel Grid.Row="1"
+                                        Grid.Column="0"
+                                        Margin="0,0,20,18">
+
+                                <TextBlock Text="Статус проекта"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedText}"
+                                           FontSize="13"/>
+
+                                <Border Background="{StaticResource Primary}"
+                                        CornerRadius="10"
+                                        Padding="14,6"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,8,0,0">
+
+                                    <TextBlock x:Name="TxtStatus"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               Foreground="White"/>
+
+                                </Border>
+
                             </StackPanel>
 
-                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,16,16">
-                                <TextBlock Text="Статус" FontWeight="SemiBold" Foreground="{StaticResource MutedText}" FontSize="14"/>
-                                <TextBlock x:Name="TxtStatus" FontSize="16" Margin="0,4,0,0"/>
+                            <StackPanel Grid.Row="2"
+                                        Grid.Column="0"
+                                        Margin="0,0,20,0">
+
+                                <TextBlock Text="Период выполнения"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedText}"
+                                           FontSize="13"/>
+
+                                <TextBlock x:Name="TxtPeriod"
+                                           FontSize="16"
+                                           Margin="0,6,0,0"/>
+
                             </StackPanel>
 
-                            <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,16">
-                                <TextBlock Text="Сезонность" FontWeight="SemiBold" Foreground="{StaticResource MutedText}" FontSize="14"/>
-                                <TextBlock x:Name="TxtSeasonality" FontSize="16" Margin="0,4,0,0"/>
+                            <!-- RIGHT COLUMN -->
+
+                            <StackPanel Grid.Row="0"
+                                        Grid.Column="1"
+                                        Margin="0,0,0,18">
+
+                                <TextBlock Text="Бригада"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedText}"
+                                           FontSize="13"/>
+
+                                <TextBlock x:Name="TxtBrigade"
+                                           FontSize="17"
+                                           Margin="0,6,0,0"/>
+
                             </StackPanel>
 
-                            <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,16,16">
-                                <TextBlock Text="Период" FontWeight="SemiBold" Foreground="{StaticResource MutedText}" FontSize="14"/>
-                                <TextBlock x:Name="TxtPeriod" FontSize="16" Margin="0,4,0,0"/>
+                            <StackPanel Grid.Row="1"
+                                        Grid.Column="1"
+                                        Margin="0,0,0,18">
+
+                                <TextBlock Text="Сезонность"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedText}"
+                                           FontSize="13"/>
+
+                                <TextBlock x:Name="TxtSeasonality"
+                                           FontSize="16"
+                                           Margin="0,6,0,0"/>
+
                             </StackPanel>
 
-                            <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,16">
-                                <TextBlock Text="Бюджет" FontWeight="SemiBold" Foreground="{StaticResource MutedText}" FontSize="14"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                    <TextBlock Text="План: " Foreground="{StaticResource MutedText}"/>
-                                    <TextBlock x:Name="TxtPlannedBudget" FontWeight="Bold"/>
-                                    <TextBlock Text=" | Факт: " Foreground="{StaticResource MutedText}"/>
-                                    <TextBlock x:Name="TxtActualBudget" FontWeight="Bold"/>
+                            <StackPanel Grid.Row="2"
+                                        Grid.Column="1">
+
+                                <TextBlock Text="Бюджет"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedText}"
+                                           FontSize="13"/>
+
+                                <StackPanel Orientation="Horizontal"
+                                            Margin="0,8,0,0">
+
+                                    <Border Background="#EEF7EE"
+                                            CornerRadius="10"
+                                            Padding="12,6"
+                                            Margin="0,0,10,0">
+
+                                        <StackPanel Orientation="Horizontal">
+
+                                            <TextBlock Text="План: "
+                                                       Foreground="{StaticResource MutedText}"/>
+
+                                            <TextBlock x:Name="TxtPlannedBudget"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource Primary}"/>
+
+                                        </StackPanel>
+
+                                    </Border>
+
+                                    <Border Background="#FFF3F3"
+                                            CornerRadius="10"
+                                            Padding="12,6">
+
+                                        <StackPanel Orientation="Horizontal">
+
+                                            <TextBlock Text="Факт: "
+                                                       Foreground="{StaticResource MutedText}"/>
+
+                                            <TextBlock x:Name="TxtActualBudget"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource Error}"/>
+
+                                        </StackPanel>
+
+                                    </Border>
+
                                 </StackPanel>
+
                             </StackPanel>
+
                         </Grid>
+
                     </Border>
 
-                    <!-- Описание проекта -->
-                    <Border Background="#F8F8F8" CornerRadius="12" Padding="20" Margin="0,0,0,24">
+                    <!-- ========================= -->
+                    <!-- DESCRIPTION -->
+                    <!-- ========================= -->
+
+                    <Border Background="#F8F8F8"
+                            CornerRadius="16"
+                            Padding="24"
+                            Margin="0,0,0,28">
+
                         <Border.Effect>
-                            <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.12"/>
+                            <DropShadowEffect BlurRadius="10"
+                                              ShadowDepth="2"
+                                              Opacity="0.12"/>
                         </Border.Effect>
+
                         <StackPanel>
-                            <TextBlock Text="Описание проекта" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,0,0,12"/>
-                            <TextBlock x:Name="TxtDescription" FontSize="14" TextWrapping="Wrap" Foreground="{StaticResource Text}"/>
+
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="0,0,0,14">
+
+                                <Border Width="6"
+                                        Height="24"
+                                        Background="{StaticResource Primary}"
+                                        CornerRadius="4"
+                                        Margin="0,0,10,0"/>
+
+                                <TextBlock Text="Описание проекта"
+                                           FontSize="20"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource Text}"/>
+
+                            </StackPanel>
+
+                            <TextBlock x:Name="TxtDescription"
+                                       FontSize="14"
+                                       TextWrapping="Wrap"
+                                       LineHeight="24"
+                                       Foreground="{StaticResource Text}"/>
+
                         </StackPanel>
+
                     </Border>
 
-                    <!-- Назначенные рабочие -->
-                    <TextBlock Text="Назначенные рабочие" FontSize="20" FontWeight="Bold" Margin="0,0,0,16" Foreground="{StaticResource Text}"/>
-                    <ItemsControl x:Name="WorkersList" Margin="0,0,0,32">
+                    <!-- ========================= -->
+                    <!-- WORKERS -->
+                    <!-- ========================= -->
+
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,0,0,18">
+
+                        <Border Width="6"
+                                Height="24"
+                                Background="{StaticResource Primary}"
+                                CornerRadius="4"
+                                Margin="0,0,10,0"/>
+
+                        <TextBlock Text="Назначенные рабочие"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource Text}"/>
+
+                    </StackPanel>
+
+                    <ItemsControl x:Name="WorkersList"
+                                  Margin="0,0,0,32">
+
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <WrapPanel Orientation="Horizontal"/>
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
+
                         <ItemsControl.ItemTemplate>
+
                             <DataTemplate>
-                                <Border Background="#F8F8F8" CornerRadius="12" Padding="16" Margin="0,0,16,16" Width="320">
+
+                                <Border Background="#F8F8F8"
+                                        CornerRadius="14"
+                                        Padding="18"
+                                        Margin="0,0,16,16"
+                                        Width="320">
+
                                     <Border.Effect>
-                                        <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.12"/>
+                                        <DropShadowEffect BlurRadius="8"
+                                                          ShadowDepth="2"
+                                                          Opacity="0.12"/>
                                     </Border.Effect>
+
                                     <StackPanel>
-                                        <TextBlock Text="{Binding FIO}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Primary}"/>
-                                        <TextBlock Text="{Binding Specialization}" FontSize="14" Foreground="{StaticResource MutedText}" Margin="0,4,0,0"/>
-                                        <TextBlock Text="{Binding Grade}" FontSize="14" Foreground="{StaticResource MutedText}" Margin="0,2,0,0"/>
+
+                                        <TextBlock Text="{Binding FIO}"
+                                                   FontSize="17"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Primary}"/>
+
+                                        <TextBlock Text="{Binding Specialization}"
+                                                   FontSize="14"
+                                                   Foreground="{StaticResource MutedText}"
+                                                   Margin="0,6,0,0"/>
+
+                                        <TextBlock Text="{Binding Grade}"
+                                                   FontSize="14"
+                                                   Foreground="{StaticResource MutedText}"
+                                                   Margin="0,3,0,0"/>
+
                                     </StackPanel>
+
                                 </Border>
+
                             </DataTemplate>
+
                         </ItemsControl.ItemTemplate>
+
                     </ItemsControl>
 
-                    <!-- Панель действий -->
-                    <StackPanel x:Name="ActionButtonsPanel" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,24" Visibility="Collapsed">
+                    <!-- ========================= -->
+                    <!-- REPORTS -->
+                    <!-- ========================= -->
+
+                    <Border Background="#F8F8F8"
+                            CornerRadius="16"
+                            Padding="24"
+                            Margin="0,0,0,28">
+
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="10"
+                                              ShadowDepth="2"
+                                              Opacity="0.14"/>
+                        </Border.Effect>
+
+                        <StackPanel>
+
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="0,0,0,18">
+
+                                <Border Width="6"
+                                        Height="28"
+                                        Background="{StaticResource Primary}"
+                                        CornerRadius="4"
+                                        Margin="0,0,12,0"/>
+
+                                <TextBlock Text="Отчёты рабочих"
+                                           FontSize="22"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource Text}"
+                                           VerticalAlignment="Center"/>
+
+                            </StackPanel>
+
+                            <ItemsControl x:Name="ReportsList">
+
+                                <ItemsControl.ItemTemplate>
+
+                                    <DataTemplate>
+
+                                        <Border Background="White"
+                                                CornerRadius="14"
+                                                Padding="18"
+                                                Margin="0,0,0,16"
+                                                BorderBrush="#EAEAEA"
+                                                BorderThickness="1">
+
+                                            <Border.Effect>
+                                                <DropShadowEffect BlurRadius="8"
+                                                                  ShadowDepth="1"
+                                                                  Opacity="0.10"/>
+                                            </Border.Effect>
+
+                                            <StackPanel>
+
+                                                <!-- TOP -->
+
+                                                <DockPanel Margin="0,0,0,14">
+
+                                                    <StackPanel DockPanel.Dock="Left">
+
+                                                        <TextBlock Text="{Binding WorkerName}"
+                                                                   FontSize="17"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource Primary}"/>
+
+                                                        <TextBlock Text="{Binding WorkDate}"
+                                                                   FontSize="13"
+                                                                   Foreground="{StaticResource MutedText}"
+                                                                   Margin="0,3,0,0"/>
+
+                                                    </StackPanel>
+
+                                                    <Border Background="{StaticResource Primary}"
+                                                            CornerRadius="10"
+                                                            Padding="14,6"
+                                                            HorizontalAlignment="Right">
+
+                                                        <TextBlock Text="{Binding ActualHours}"
+                                                                   Foreground="White"
+                                                                   FontWeight="Bold"
+                                                                   FontSize="13"/>
+
+                                                    </Border>
+
+                                                </DockPanel>
+
+                                                <!-- COMMENT -->
+
+                                                <Border Background="#FAFAFA"
+                                                        CornerRadius="10"
+                                                        Padding="14"
+                                                        Margin="0,0,0,12">
+
+                                                    <StackPanel>
+
+                                                        <TextBlock Text="Выполненные работы"
+                                                                   FontWeight="SemiBold"
+                                                                   FontSize="14"
+                                                                   Foreground="{StaticResource Text}"
+                                                                   Margin="0,0,0,8"/>
+
+                                                        <TextBlock Text="{Binding Comment}"
+                                                                   TextWrapping="Wrap"
+                                                                   FontSize="14"
+                                                                   Foreground="{StaticResource Text}"/>
+
+                                                    </StackPanel>
+
+                                                </Border>
+
+                                                <!-- MATERIALS -->
+
+                                                <Border Background="#F5FFF7"
+                                                        CornerRadius="10"
+                                                        Padding="14">
+
+                                                    <StackPanel>
+
+                                                        <TextBlock Text="Использованные материалы"
+                                                                   FontWeight="SemiBold"
+                                                                   FontSize="14"
+                                                                   Foreground="{StaticResource Text}"
+                                                                   Margin="0,0,0,8"/>
+
+                                                        <TextBlock Text="{Binding Materials}"
+                                                                   TextWrapping="Wrap"
+                                                                   FontSize="14"
+                                                                   Foreground="{StaticResource Text}"/>
+
+                                                    </StackPanel>
+
+                                                </Border>
+
+                                            </StackPanel>
+
+                                        </Border>
+
+                                    </DataTemplate>
+
+                                </ItemsControl.ItemTemplate>
+
+                            </ItemsControl>
+
+                        </StackPanel>
+
+                    </Border>
+
+                    <!-- ========================= -->
+                    <!-- ACTION BUTTONS -->
+                    <!-- ========================= -->
+
+                    <StackPanel x:Name="ActionButtonsPanel"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                Margin="0,16,0,24"
+                                Visibility="Collapsed">
+
                         <Button x:Name="AddToMyProjectsButton"
                                 Content="Добавить в мои проекты"
-                                Width="320" Height="52"
+                                Width="320"
+                                Height="52"
                                 Style="{StaticResource ModernButton}"
                                 Click="AddToMyProjects_Click"
                                 Visibility="Collapsed"/>
 
                         <Button x:Name="RemoveFromMyProjectsButton"
                                 Content="Удалить из моих проектов"
-                                Width="320" Height="52"
+                                Width="320"
+                                Height="52"
                                 Style="{StaticResource ModernButton}"
                                 Background="{StaticResource Error}"
                                 Foreground="White"
                                 Click="RemoveFromMyProjects_Click"
                                 Visibility="Collapsed"
-                               />
+                                HorizontalAlignment="Center"/>
 
-                        <!-- Кнопка отмены смены (только для будущих смен) -->
                         <Button x:Name="CancelShiftButton"
                                 Content="Отменить смену"
-                                Width="320" Height="52"
+                                Width="320"
+                                Height="52"
                                 Style="{StaticResource ModernButton}"
                                 Background="{StaticResource Error}"
                                 Foreground="White"
                                 Click="CancelFutureShift_Click"
                                 Visibility="Collapsed"
-                                 Margin="10,0,0,0"/>
+                                Margin="10,0,0,0"/>
 
-                        <!-- Кнопка назад -->
-                        <Button Content="Назад"
-                                Width="320" Height="52"
-                                Style="{StaticResource ModernButton}"
-                                Click="Close_Click"
-                                Margin="12,0,0,0"/>
                     </StackPanel>
+
                 </StackPanel>
+
             </ScrollViewer>
+
         </Border>
+
     </Grid>
+
 </Window>

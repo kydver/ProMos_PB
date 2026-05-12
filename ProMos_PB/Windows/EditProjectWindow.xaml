@@ -34,88 +34,98 @@
                     CornerRadius="16"
                     Padding="32">
                 <StackPanel>
-                    <!-- Заголовок -->
-                    <TextBlock Text="{Binding WindowTitle}"
-                               FontSize="24"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource Primary}"
-                               Margin="0,0,0,24"/>
+                    <StackPanel Orientation="Horizontal">
+                            <Button Content="← Назад"
+                                Style="{StaticResource ModernButton}"
+                                Background="#666666"
+                                Padding="20,8"
+                                Height="35"
+                                Click="BtnBack_Click" VerticalAlignment="Top"/>
+                        
+                            <TextBlock Text="{Binding WindowTitle}"
+                                FontSize="24"
+                                FontWeight="Bold"
+                                Foreground="{StaticResource Primary}"
+                                Margin="20,0,0,24"
+                            VerticalAlignment="Center"/>
+                        </StackPanel>
 
-                    <!-- Название проекта -->
-                    <TextBlock Text="Название проекта" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <TextBox x:Name="TxtName" Style="{StaticResource ModernTextBox}" Height="44" Margin="0,0,0,16"/>
 
-                    <!-- Описание -->
-                    <TextBlock Text="Описание" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <TextBox x:Name="TxtDescription" Style="{StaticResource ModernTextBox}" Height="100"
+                        <!-- Название проекта -->
+                        <TextBlock Text="Название проекта" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <TextBox x:Name="TxtName" Style="{StaticResource ModernTextBox}" Height="44" Margin="0,0,0,16"/>
+
+                        <!-- Описание -->
+                        <TextBlock Text="Описание" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <TextBox x:Name="TxtDescription" Style="{StaticResource ModernTextBox}" Height="100"
                              AcceptsReturn="True" TextWrapping="Wrap" Margin="0,0,0,16"/>
 
-                    <!-- Клиент -->
-                    <TextBlock Text="Заказчик" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <ComboBox x:Name="CmbClient" Style="{StaticResource ModernComboBox}"
+                        <!-- Клиент -->
+                        <TextBlock Text="Заказчик" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CmbClient" Style="{StaticResource ModernComboBox}"
                               DisplayMemberPath="FIO" SelectedValuePath="Id" Margin="0,0,0,16"/>
 
-                    <!-- Бригада -->
-                    <TextBlock Text="Бригада (опционально)" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <ComboBox x:Name="CmbBrigade" Style="{StaticResource ModernComboBox}"
+                        <!-- Бригада -->
+                        <TextBlock Text="Бригада (опционально)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CmbBrigade" Style="{StaticResource ModernComboBox}"
                               DisplayMemberPath="Name" SelectedValuePath="Id" Margin="0,0,0,16"/>
 
-                    <!-- Статус -->
-                    <TextBlock Text="Статус" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <ComboBox x:Name="CmbStatus" Style="{StaticResource ModernComboBox}"
+                        <!-- Статус -->
+                        <TextBlock Text="Статус" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CmbStatus" Style="{StaticResource ModernComboBox}"
                               DisplayMemberPath="Name" SelectedValuePath="Id" Margin="0,0,0,16"/>
 
-                    <!-- Сезонность -->
-                    <TextBlock Text="Сезонность" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <ComboBox x:Name="CmbSeasonality" Style="{StaticResource ModernComboBox}"
+                        <!-- Сезонность -->
+                        <TextBlock Text="Сезонность" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CmbSeasonality" Style="{StaticResource ModernComboBox}"
                               DisplayMemberPath="Name" SelectedValuePath="Id" Margin="0,0,0,16"/>
 
-                    <!-- Плановый бюджет -->
-                    <TextBlock Text="Плановый бюджет (₽)" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <TextBox x:Name="TxtPlannedBudget" Style="{StaticResource ModernTextBox}" Height="44" Margin="0,0,0,16"/>
+                        <!-- Плановый бюджет -->
+                        <TextBlock Text="Плановый бюджет (₽)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <TextBox x:Name="TxtPlannedBudget" Style="{StaticResource ModernTextBox}" Height="44" Margin="0,0,0,16"/>
 
-                    <!-- Фактический бюджет (только редактирование) -->
-                    <TextBlock Text="Фактический бюджет (₽)" FontWeight="SemiBold" Margin="0,0,0,4"
+                        <!-- Фактический бюджет (только редактирование) -->
+                        <TextBlock Text="Фактический бюджет (₽)" FontWeight="SemiBold" Margin="0,0,0,4"
                                Visibility="{Binding ActualBudgetVisibility}"/>
-                    <TextBlock x:Name="TxtActualBudget" FontSize="16" Foreground="{StaticResource MutedText}"
+                        <TextBlock x:Name="TxtActualBudget" FontSize="16" Foreground="{StaticResource MutedText}"
                                Margin="0,0,0,16" Visibility="{Binding ActualBudgetVisibility}"/>
 
-                    <!-- Даты — DatePicker -->
-                    <Grid Margin="0,0,0,24">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="20"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                        <!-- Даты — DatePicker -->
+                        <Grid Margin="0,0,0,24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                        <!-- Дата начала -->
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="Дата начала" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                            <DatePicker x:Name="DpStartDate"
+                            <!-- Дата начала -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Дата начала" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <DatePicker x:Name="DpStartDate"
                                         Style="{StaticResource ModernDatePicker}"
                                         Height="44"
                                         SelectedDateFormat="Short"
                                         SelectedDateChanged="DpStartDate_SelectedDateChanged"/>
-                        </StackPanel>
+                            </StackPanel>
 
-                        <!-- Дата окончания -->
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Text="Дата окончания" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                            <DatePicker x:Name="DpEndDate"
+                            <!-- Дата окончания -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Дата окончания" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <DatePicker x:Name="DpEndDate"
                                         Style="{StaticResource ModernDatePicker}"
                                         Height="44"
                                         SelectedDateFormat="Short"
                                         SelectedDateChanged="DpEndDate_SelectedDateChanged"/>
-                        </StackPanel>
-                    </Grid>
+                            </StackPanel>
+                        </Grid>
 
-                    <!-- Кнопки -->
-                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="0,0,0,20">
-                        <Button Content="Сохранить"
+                        <!-- Кнопки -->
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="0,0,0,20">
+                            <Button Content="Сохранить"
                                 Style="{StaticResource ModernButton}"
                                 Width="400"
                                 Click="Save_Click"/>
-                        <TextBlock x:Name="DeleteText"
+                            <TextBlock x:Name="DeleteText"
                                    Text="Удалить проект"
                                    Foreground="Gray"
                                    TextDecorations="Underline"
@@ -125,15 +135,15 @@
                                    Visibility="{Binding DeleteButtonVisibility}"
                                    HorizontalAlignment="Center"
                                    Margin="0,16,0,0"/>
-                    </StackPanel>
+                        </StackPanel>
 
-                    <!-- Сообщение об ошибке -->
-                    <TextBlock x:Name="StatusText" 
+                        <!-- Сообщение об ошибке -->
+                        <TextBlock x:Name="StatusText" 
                                Foreground="{StaticResource Error}"
                                HorizontalAlignment="Center" 
                                Margin="0,16,0,0" 
                                Visibility="Collapsed"/>
-                </StackPanel>
+                    </StackPanel>
             </Border>
         </ScrollViewer>
     </Grid>

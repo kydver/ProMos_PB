@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -12,10 +13,8 @@ namespace ProMos_PB.Windows
         private DateTime _reportDate;
         private int _projectId = -1;
 
-        // Список для хранения всех строк материалов (чтобы собрать их при сохранении)
         private List<MaterialRow> materialRows = new List<MaterialRow>();
 
-        // Класс для хранения одной строки материала
         private class MaterialRow
         {
             public ComboBox MaterialCombo { get; set; }
@@ -25,90 +24,205 @@ namespace ProMos_PB.Windows
         public WorkerDailyReportWindow(DateTime reportDate)
         {
             InitializeComponent();
+
             _reportDate = reportDate;
+
             LoadData();
         }
 
         private void LoadData()
         {
-            DateTitle.Text = "Отчёт за " + _reportDate.ToString("dd MMMM yyyy (dddd)", new System.Globalization.CultureInfo("ru-RU"));
+            DateTitle.Text = "Отчёт за " +
+                             _reportDate.ToString("dd MMMM yyyy (dddd)",
+                             new CultureInfo("ru-RU"));
+
             SQLiteConnection conn = null;
+
             try
             {
                 conn = new SQLiteConnection(Database.ConnectionString);
                 conn.Open();
+
                 string sqlProject = @"
                     SELECT p.Id, p.Name, c.FIO AS ClientName
                     FROM WorkCalendar wc
                     JOIN Projects p ON wc.ProjectId = p.Id
                     JOIN Clients c ON p.ClientId = c.Id
-                    WHERE wc.UserId = @uid AND wc.WorkDate = @dt";
-                SQLiteCommand cmd = new SQLiteCommand(sqlProject, conn);
-                cmd.Parameters.AddWithValue("@uid", CurrentUser.Id);
-                cmd.Parameters.AddWithValue("@dt", _reportDate.ToString("yyyy-MM-dd"));
-                SQLiteDataReader reader = cmd.ExecuteReader();
-                if (reader.Read())
+                    WHERE wc.UserId = @uid
+                    AND wc.WorkDate = @dt";
+
+                using (SQLiteCommand cmd = new SQLiteCommand(sqlProject, conn))
                 {
-                    _projectId = reader.GetInt32(0);
-                    ProjectInfo.Text = "Проект: " + reader.GetString(1) + " • " + reader.GetString(2);
+                    cmd.Parameters.AddWithValue("@uid", CurrentUser.Id);
+                    cmd.Parameters.AddWithValue("@dt", _reportDate.ToString("yyyy-MM-dd"));
+
+                    using (SQLiteDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            _projectId = reader.GetInt32(0);
+
+                            ProjectInfo.Text =
+                                "Проект: " +
+                                reader.GetString(1) +
+                                " • " +
+                                reader.GetString(2);
+                        }
+                        else
+                        {
+                            ProjectInfo.Text = "Смена не найдена в календаре";
+                            SaveReport.IsEnabled = false;
+                            return;
+                        }
+                    }
                 }
-                else
+
+                LoadProjectStatuses(conn);
+
+                LoadExistingReport(conn);
+
+                LoadSavedMaterials(conn);
+            }
+            catch (Exception ex)
+            {
+                ShowError("Ошибка загрузки данных отчёта:\n" + ex.Message);
+            }
+            finally
+            {
+                conn?.Dispose();
+            }
+        }
+
+        private void LoadProjectStatuses(SQLiteConnection conn)
+        {
+            ProjectStatusCombo.Items.Clear();
+
+            using (SQLiteCommand cmd =
+                   new SQLiteCommand("SELECT Name FROM ProjectStatuses ORDER BY Id", conn))
+            {
+                using (SQLiteDataReader reader = cmd.ExecuteReader())
                 {
-                    ProjectInfo.Text = "Смена не найдена в календаре";
-                    SaveReport.IsEnabled = false;
+                    while (reader.Read())
+                    {
+                        ProjectStatusCombo.Items.Add(reader.GetString(0));
+                    }
                 }
-                reader.Close();
-                string sqlStatuses = "SELECT Name FROM ProjectStatuses ORDER BY Id";
-                cmd = new SQLiteCommand(sqlStatuses, conn);
-                reader = cmd.ExecuteReader();
-                while (reader.Read())
+            }
+
+            if (_projectId > 0)
+            {
+                using (SQLiteCommand cmd = new SQLiteCommand(@"
+                    SELECT ps.Name
+                    FROM Projects p
+                    JOIN ProjectStatuses ps ON p.StatusId = ps.Id
+                    WHERE p.Id = @pid", conn))
                 {
-                    ProjectStatusCombo.Items.Add(reader.GetString(0));
-                }
-                reader.Close();
-                if (_projectId > 0)
-                {
-                    string sqlCurrentStatus = @"
-                        SELECT ps.Name
-                        FROM Projects p
-                        JOIN ProjectStatuses ps ON p.StatusId = ps.Id
-                        WHERE p.Id = @pid";
-                    cmd = new SQLiteCommand(sqlCurrentStatus, conn);
                     cmd.Parameters.AddWithValue("@pid", _projectId);
+
                     object statusObj = cmd.ExecuteScalar();
+
                     if (statusObj != null)
                     {
                         ProjectStatusCombo.SelectedItem = statusObj.ToString();
                     }
                 }
             }
-            catch (Exception ex)
+        }
+
+        // =========================
+        // ЗАГРУЗКА СОХРАНЁННОГО ОТЧЁТА
+        // =========================
+        private void LoadExistingReport(SQLiteConnection conn)
+        {
+            try
             {
-                MessageBox.Show("Ошибка загрузки данных отчёта:\n" + ex.Message);
-                Close();
-            }
-            finally
-            {
-                if (conn != null)
+                using (SQLiteCommand cmd = new SQLiteCommand(@"
+                    SELECT ActualHours, Comment
+                    FROM WorkOrders
+                    WHERE UserId = @uid
+                    AND ProjectId = @pid
+                    AND WorkDate = @dt", conn))
                 {
-                    if (conn.State != System.Data.ConnectionState.Closed)
-                        conn.Close();
-                    conn.Dispose();
+                    cmd.Parameters.AddWithValue("@uid", CurrentUser.Id);
+                    cmd.Parameters.AddWithValue("@pid", _projectId);
+                    cmd.Parameters.AddWithValue("@dt", _reportDate.ToString("yyyy-MM-dd"));
+
+                    using (SQLiteDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            if (!reader.IsDBNull(0))
+                            {
+                                ActualHoursText.Text =
+                                    Convert.ToDouble(reader["ActualHours"])
+                                    .ToString("0.0");
+                            }
+
+                            WorkDoneText.Text =
+                                reader.IsDBNull(1)
+                                ? ""
+                                : reader.GetString(1);
+                        }
+                    }
                 }
+            }
+            catch
+            {
             }
         }
 
-        // Добавление новой строки материала
-        private void AddMaterialRow_Click(object sender, RoutedEventArgs e)
+        // =========================
+        // ЗАГРУЗКА СОХРАНЁННЫХ МАТЕРИАЛОВ
+        // =========================
+        private void LoadSavedMaterials(SQLiteConnection conn)
         {
-            // Создаём горизонтальную панель для строки
+            try
+            {
+                string sql = @"
+                    SELECT m.Name, mm.Quantity
+                    FROM MaterialMovements mm
+                    JOIN Materials m ON mm.MaterialId = m.Id
+                    WHERE mm.ProjectId = @pid
+                    AND mm.MovementDate = @dt
+                    AND mm.AccountantId = @uid
+                    AND mm.MovementType = 'Consumption'";
+
+                using (SQLiteCommand cmd = new SQLiteCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@pid", _projectId);
+                    cmd.Parameters.AddWithValue("@dt", _reportDate.ToString("yyyy-MM-dd"));
+                    cmd.Parameters.AddWithValue("@uid", CurrentUser.Id);
+
+                    using (SQLiteDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string materialName = reader.GetString(0);
+                            double quantity = Convert.ToDouble(reader["Quantity"]);
+
+                            AddMaterialRow(materialName, quantity);
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        // =========================
+        // ДОБАВЛЕНИЕ СТРОКИ МАТЕРИАЛА
+        // =========================
+        private void AddMaterialRow(
+            string selectedMaterial = null,
+            double quantity = 0)
+        {
             StackPanel rowPanel = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
                 Margin = new Thickness(0, 0, 0, 12)
             };
 
-            // ComboBox с материалами
             ComboBox materialCombo = new ComboBox
             {
                 Width = 280,
@@ -116,28 +230,34 @@ namespace ProMos_PB.Windows
                 Style = FindResource("ModernComboBox") as Style,
                 Height = 44
             };
-            LoadMaterialsIntoCombo(materialCombo); // Загружаем список материалов
 
-            // TextBox для количества
+            LoadMaterialsIntoCombo(materialCombo);
+
+            if (!string.IsNullOrWhiteSpace(selectedMaterial))
+            {
+                materialCombo.SelectedItem = selectedMaterial;
+            }
+
             TextBox quantityText = new TextBox
             {
                 Width = 120,
                 Height = 44,
                 Style = FindResource("ModernTextBox") as Style,
-                Text = "0",
+                Text = quantity > 0
+                    ? quantity.ToString("0.##")
+                    : "0",
                 VerticalContentAlignment = VerticalAlignment.Center
             };
 
-            // Кнопка удаления строки
             Button removeBtn = new Button
             {
                 Content = "X",
-                FontSize = 22,                     // большой крестик
+                FontSize = 22,
                 Foreground = Brushes.White,
                 Background = new SolidColorBrush(Color.FromRgb(216, 54, 54)),
                 Width = 32,
                 Height = 32,
-                Padding = new Thickness(2),        // минимальный отступ
+                Padding = new Thickness(2),
                 Margin = new Thickness(8, 0, 0, 0),
                 Style = FindResource("ModernButton") as Style
             };
@@ -145,18 +265,17 @@ namespace ProMos_PB.Windows
             removeBtn.Click += (s, ev) =>
             {
                 MaterialsPanel.Children.Remove(rowPanel);
-                materialRows.RemoveAll(m => m.MaterialCombo == materialCombo);
+
+                materialRows.RemoveAll(m =>
+                    m.MaterialCombo == materialCombo);
             };
 
-            // Добавляем элементы в строку
             rowPanel.Children.Add(materialCombo);
             rowPanel.Children.Add(quantityText);
             rowPanel.Children.Add(removeBtn);
 
-            // Добавляем строку в панель материалов
             MaterialsPanel.Children.Add(rowPanel);
 
-            // Сохраняем ссылки
             materialRows.Add(new MaterialRow
             {
                 MaterialCombo = materialCombo,
@@ -164,18 +283,24 @@ namespace ProMos_PB.Windows
             });
         }
 
-        // Загрузка списка материалов в ComboBox (адаптируй под свою таблицу)
+        private void AddMaterialRow_Click(object sender, RoutedEventArgs e)
+        {
+            AddMaterialRow();
+        }
+
         private void LoadMaterialsIntoCombo(ComboBox combo)
         {
             combo.Items.Clear();
+
             SQLiteConnection conn = null;
+
             try
             {
                 conn = new SQLiteConnection(Database.ConnectionString);
                 conn.Open();
 
-                // Предполагаем таблицу Materials с колонкой Name
                 string sql = "SELECT Name FROM Materials ORDER BY Name";
+
                 using (SQLiteCommand cmd = new SQLiteCommand(sql, conn))
                 using (SQLiteDataReader reader = cmd.ExecuteReader())
                 {
@@ -187,7 +312,7 @@ namespace ProMos_PB.Windows
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка загрузки материалов:\n" + ex.Message);
+                ShowError("Ошибка загрузки материалов:\n" + ex.Message);
             }
             finally
             {
@@ -195,6 +320,7 @@ namespace ProMos_PB.Windows
                 {
                     if (conn.State != System.Data.ConnectionState.Closed)
                         conn.Close();
+
                     conn.Dispose();
                 }
             }
@@ -202,69 +328,234 @@ namespace ProMos_PB.Windows
 
         private void SaveReport_Click(object sender, RoutedEventArgs e)
         {
+            StatusText.Visibility = Visibility.Collapsed;
+
+            // =========================
+            // ПРОВЕРКИ
+            // =========================
             if (string.IsNullOrWhiteSpace(WorkDoneText.Text))
+            {
+                ShowError("Пожалуйста, опишите выполненные работы.");
+                WorkDoneText.Focus();
                 return;
+            }
+
             if (ProjectStatusCombo.SelectedItem == null)
+            {
+                ShowError("Выберите статус проекта.");
+                ProjectStatusCombo.Focus();
                 return;
-            double actualHours = 0;
-            string hoursInput = ActualHoursText.Text.Replace(".", ",");
-            if (!double.TryParse(hoursInput, out actualHours) || actualHours <= 0)
+            }
+
+            if (!double.TryParse(
+                ActualHoursText.Text.Replace(".", ","),
+                out double actualHours)
+                || actualHours <= 0)
+            {
+                ShowError("Введите корректное количество часов.");
+                ActualHoursText.Focus();
                 return;
+            }
+
+            foreach (var row in materialRows)
+            {
+                if (row.MaterialCombo.SelectedItem != null)
+                {
+                    if (!double.TryParse(
+                        row.QuantityText.Text.Replace(".", ","),
+                        out double qty)
+                        || qty <= 0)
+                    {
+                        ShowError("Некорректное количество материала.");
+                        row.QuantityText.Focus();
+                        return;
+                    }
+                }
+            }
 
             SQLiteConnection conn = null;
+
             try
             {
                 conn = new SQLiteConnection(Database.ConnectionString);
                 conn.Open();
-                string newStatus = ProjectStatusCombo.SelectedItem.ToString();
-                string updateProject = @"
-                    UPDATE Projects
-                    SET StatusId = (SELECT Id FROM ProjectStatuses WHERE Name = @statusName)
-                    WHERE Id = @pid";
-                SQLiteCommand cmdUpdate = new SQLiteCommand(updateProject, conn);
-                cmdUpdate.Parameters.AddWithValue("@statusName", newStatus);
-                cmdUpdate.Parameters.AddWithValue("@pid", _projectId);
-                cmdUpdate.ExecuteNonQuery();
 
-                // Собираем все материалы в строку
-                string materialsSummary = "";
-                foreach (var row in materialRows)
+                string newStatus =
+                    ProjectStatusCombo.SelectedItem.ToString();
+
+                // =========================
+                // СОХРАНЕНИЕ WORK ORDERS
+                // =========================
+                using (SQLiteCommand cmd = new SQLiteCommand(@"
+                    INSERT OR REPLACE INTO WorkOrders
+                    (
+                        ProjectId,
+                        UserId,
+                        WorkDate,
+                        PlannedHours,
+                        ActualHours,
+                        Comment,
+                        Status
+                    )
+                    VALUES
+                    (
+                        @pid,
+                        @uid,
+                        @dt,
+                        @planned,
+                        @actual,
+                        @comment,
+                        @status
+                    )", conn))
                 {
-                    if (row.MaterialCombo.SelectedItem != null && !string.IsNullOrWhiteSpace(row.QuantityText.Text))
-                    {
-                        string material = row.MaterialCombo.SelectedItem.ToString();
-                        string quantity = row.QuantityText.Text.Trim();
-                        materialsSummary += $"{material} — {quantity}\n";
-                    }
+                    cmd.Parameters.AddWithValue("@pid", _projectId);
+                    cmd.Parameters.AddWithValue("@uid", CurrentUser.Id);
+                    cmd.Parameters.AddWithValue("@dt", _reportDate.ToString("yyyy-MM-dd"));
+                    cmd.Parameters.AddWithValue("@planned", actualHours);
+                    cmd.Parameters.AddWithValue("@actual", actualHours);
+                    cmd.Parameters.AddWithValue("@comment", WorkDoneText.Text.Trim());
+                    cmd.Parameters.AddWithValue("@status", newStatus);
+
+                    cmd.ExecuteNonQuery();
                 }
 
-                string reportSummary = "Отчёт успешно сохранён!\n\n" +
-                                       "Дата: " + _reportDate.ToShortDateString() + "\n" +
-                                       "Проект ID: " + _projectId.ToString() + "\n" +
-                                       "Что сделано:\n" + WorkDoneText.Text + "\n\n" +
-                                       "Отработано: " + actualHours.ToString("0.0") + " ч.\n" +
-                                       "Новый статус проекта: " + newStatus;
+                // =========================
+                // ОБНОВЛЕНИЕ СТАТУСА ПРОЕКТА
+                // =========================
+                using (SQLiteCommand cmd = new SQLiteCommand(@"
+                    UPDATE Projects
+                    SET StatusId =
+                    (
+                        SELECT Id
+                        FROM ProjectStatuses
+                        WHERE Name = @statusName
+                    )
+                    WHERE Id = @pid", conn))
+                {
+                    cmd.Parameters.AddWithValue("@statusName", newStatus);
+                    cmd.Parameters.AddWithValue("@pid", _projectId);
 
-                if (!string.IsNullOrWhiteSpace(materialsSummary))
-                    reportSummary += "\n\nИспользованные материалы:\n" + materialsSummary;
+                    cmd.ExecuteNonQuery();
+                }
 
-                MessageBox.Show(reportSummary, "Отчёт сохранён", MessageBoxButton.OK, MessageBoxImage.Information);
+                // =========================
+                // УДАЛЯЕМ СТАРЫЕ МАТЕРИАЛЫ
+                // =========================
+                using (SQLiteCommand deleteCmd = new SQLiteCommand(@"
+                    DELETE FROM MaterialMovements
+                    WHERE ProjectId = @pid
+                    AND MovementDate = @dt
+                    AND AccountantId = @uid
+                    AND MovementType = 'Consumption'", conn))
+                {
+                    deleteCmd.Parameters.AddWithValue("@pid", _projectId);
+                    deleteCmd.Parameters.AddWithValue("@dt", _reportDate.ToString("yyyy-MM-dd"));
+                    deleteCmd.Parameters.AddWithValue("@uid", CurrentUser.Id);
+
+                    deleteCmd.ExecuteNonQuery();
+                }
+
+                // =========================
+                // СОХРАНЕНИЕ МАТЕРИАЛОВ
+                // =========================
+                SaveUsedMaterials(conn);
+
+                MessageBox.Show(
+                    "Отчёт успешно сохранён.",
+                    "Готово",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
                 DialogResult = true;
+
                 Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка сохранения отчёта:\n" + ex.Message);
+                ShowError("Ошибка сохранения отчёта:\n" + ex.Message);
             }
             finally
             {
-                if (conn != null)
+                conn?.Dispose();
+            }
+        }
+
+        private void SaveUsedMaterials(SQLiteConnection conn)
+        {
+            foreach (var row in materialRows)
+            {
+                if (row.MaterialCombo.SelectedItem == null)
+                    continue;
+
+                string materialName =
+                    row.MaterialCombo.SelectedItem.ToString();
+
+                if (!double.TryParse(
+                    row.QuantityText.Text.Replace(".", ","),
+                    out double quantity)
+                    || quantity <= 0)
+                    continue;
+
+                using (SQLiteCommand cmd =
+                       new SQLiteCommand(
+                       "SELECT Id, Price FROM Materials WHERE Name = @name",
+                       conn))
                 {
-                    if (conn.State != System.Data.ConnectionState.Closed)
-                        conn.Close();
-                    conn.Dispose();
+                    cmd.Parameters.AddWithValue("@name", materialName);
+
+                    using (SQLiteDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            int materialId = reader.GetInt32(0);
+
+                            decimal price =
+                                Convert.ToDecimal(reader["Price"]);
+
+                            reader.Close();
+
+                            using (SQLiteCommand insertCmd =
+                                   new SQLiteCommand(@"
+                                INSERT INTO MaterialMovements
+                                (
+                                    MaterialId,
+                                    MovementType,
+                                    Quantity,
+                                    Price,
+                                    ProjectId,
+                                    MovementDate,
+                                    AccountantId
+                                )
+                                VALUES
+                                (
+                                    @matId,
+                                    'Consumption',
+                                    @qty,
+                                    @price,
+                                    @projId,
+                                    @date,
+                                    @userId
+                                )", conn))
+                            {
+                                insertCmd.Parameters.AddWithValue("@matId", materialId);
+                                insertCmd.Parameters.AddWithValue("@qty", quantity);
+                                insertCmd.Parameters.AddWithValue("@price", price);
+                                insertCmd.Parameters.AddWithValue("@projId", _projectId);
+                                insertCmd.Parameters.AddWithValue("@date", _reportDate.ToString("yyyy-MM-dd"));
+                                insertCmd.Parameters.AddWithValue("@userId", CurrentUser.Id);
+
+                                insertCmd.ExecuteNonQuery();
+                            }
+                        }
+                    }
                 }
             }
+        }
+
+        private void ShowError(string message)
+        {
+            StatusText.Text = message;
+            StatusText.Visibility = Visibility.Visible;
         }
 
         private void Cancel_Click(object sender, RoutedEventArgs e)

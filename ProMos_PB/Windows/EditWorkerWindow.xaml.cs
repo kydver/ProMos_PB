@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Input;
 
@@ -9,27 +10,37 @@ namespace ProMos_PB.Windows
 {
     public partial class EditWorkerWindow : Window
     {
-        private WorkerViewModel _worker;
-        private bool _isEditMode;
-        private List<RoleModel> _roles = new List<RoleModel>();
+        private readonly WorkerViewModel _worker;
+        private readonly bool _isEditMode;
+        private readonly List<RoleModel> _roles = new List<RoleModel>();
 
         public EditWorkerWindow(WorkerViewModel worker)
         {
             InitializeComponent();
             _worker = worker;
             _isEditMode = worker != null;
+
+            Loaded += EditWorkerWindow_Loaded;
+        }
+
+        private void EditWorkerWindow_Loaded(object sender, RoutedEventArgs e)
+        {
             LoadData();
+
             if (_isEditMode)
             {
                 Title = "Редактирование работника";
-                DataContext = new { WindowTitle = "Редактирование работника", DeleteButtonVisibility = Visibility.Visible };
+                WindowTitle.Text = "Редактирование работника";
+                DeleteText.Visibility = Visibility.Visible;
                 FillFields();
             }
             else
             {
                 Title = "Добавление работника";
-                DataContext = new { WindowTitle = "Добавление работника", DeleteButtonVisibility = Visibility.Collapsed };
+                WindowTitle.Text = "Добавление работника";
+                DeleteText.Visibility = Visibility.Collapsed;
             }
+
             UpdateHeaderSafe();
         }
 
@@ -52,41 +63,80 @@ namespace ProMos_PB.Windows
             catch (Exception ex)
             {
                 MessageBox.Show("Ошибка загрузки данных: " + ex.Message);
-                Close();
             }
         }
 
         private void FillFields()
         {
+            if (_worker == null) return;
+
             TxtFIO.Text = _worker.FIO;
             TxtLogin.Text = _worker.Login;
-            TxtSpecialization.Text = _worker.Specialization == "—" ? "" : _worker.Specialization;
-            TxtGrade.Text = _worker.Grade == "—" ? "" : _worker.Grade;
+            TxtSpecialization.Text = string.IsNullOrEmpty(_worker.Specialization) || _worker.Specialization == "—"
+                ? "" : _worker.Specialization;
+            TxtGrade.Text = string.IsNullOrEmpty(_worker.Grade) || _worker.Grade == "—"
+                ? "" : _worker.Grade;
+
             CmbRole.SelectedValue = GetRoleId();
-            // Пароль не заполняем — при редактировании оставляем пустым
         }
 
         private int GetRoleId()
         {
-            using (var conn = new SQLiteConnection(Database.ConnectionString))
+            try
             {
-                conn.Open();
-                using (var cmd = new SQLiteCommand("SELECT RoleId FROM Users WHERE Id = @id", conn))
+                using (var conn = new SQLiteConnection(Database.ConnectionString))
                 {
-                    cmd.Parameters.AddWithValue("@id", _worker.Id);
-                    var result = cmd.ExecuteScalar();
-                    return result != null ? Convert.ToInt32(result) : 0;
+                    conn.Open();
+                    using (var cmd = new SQLiteCommand("SELECT RoleId FROM Users WHERE Id = @id", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@id", _worker.Id);
+                        var result = cmd.ExecuteScalar();
+                        return result != null ? Convert.ToInt32(result) : 0;
+                    }
                 }
             }
+            catch { return 0; }
+        }
+
+        // ====================== Показать/Скрыть пароль ======================
+        private void ShowPassword_Checked(object sender, RoutedEventArgs e)
+        {
+            PasswordTextBox.Text = TxtPassword.Password;
+            PasswordTextBox.Visibility = Visibility.Visible;
+            TxtPassword.Visibility = Visibility.Collapsed;
+        }
+
+        private void ShowPassword_Unchecked(object sender, RoutedEventArgs e)
+        {
+            TxtPassword.Password = PasswordTextBox.Text;
+            TxtPassword.Visibility = Visibility.Visible;
+            PasswordTextBox.Visibility = Visibility.Collapsed;
+        }
+
+        // ====================== Валидация ФИО ======================
+        private bool IsValidFIO(string fio)
+        {
+            if (string.IsNullOrWhiteSpace(fio))
+                return false;
+
+            fio = Regex.Replace(fio.Trim(), @"\s+", " ");
+
+            if (fio.Split(' ').Length < 3)
+                return false;
+
+            if (Regex.IsMatch(fio, @"\d"))
+                return false;
+
+            return true;
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)
         {
             StatusText.Visibility = Visibility.Collapsed;
 
-            if (string.IsNullOrWhiteSpace(TxtFIO.Text))
+            if (!IsValidFIO(TxtFIO.Text))
             {
-                ShowError("ФИО обязательно");
+                ShowError("ФИО должно состоять из 1–3 слов и не содержать цифр");
                 return;
             }
 
@@ -102,10 +152,15 @@ namespace ProMos_PB.Windows
                 return;
             }
 
-            // Проверка уникальности логина
+            if (!_isEditMode && string.IsNullOrWhiteSpace(TxtPassword.Password))
+            {
+                ShowError("Пароль обязателен при создании работника");
+                return;
+            }
+
             if (!IsLoginUnique(TxtLogin.Text.Trim(), _isEditMode ? _worker.Id : 0))
             {
-                ShowError("Работник с таким логином уже существует. Выберите другой логин.");
+                ShowError("Работник с таким логином уже существует");
                 return;
             }
 
@@ -114,27 +169,26 @@ namespace ProMos_PB.Windows
                 using (var conn = new SQLiteConnection(Database.ConnectionString))
                 {
                     conn.Open();
+
                     string sql;
                     if (_isEditMode)
                     {
                         sql = @"
-                            UPDATE Users SET
-                                FIO = @fio,
-                                Login = @login,
-                                RoleId = @roleId,
-                                Specialization = @spec,
-                                Grade = @grade";
+                    UPDATE Users SET
+                        FIO = @fio,
+                        Login = @login,
+                        RoleId = @roleId,
+                        Specialization = @spec,
+                        Grade = @grade";
                         if (!string.IsNullOrWhiteSpace(TxtPassword.Password))
-                        {
                             sql += ", Password = @pass";
-                        }
                         sql += " WHERE Id = @id";
                     }
                     else
                     {
                         sql = @"
-                            INSERT INTO Users (FIO, Login, Password, RoleId, Specialization, Grade)
-                            VALUES (@fio, @login, @pass, @roleId, @spec, @grade)";
+                    INSERT INTO Users (FIO, Login, Password, RoleId, Specialization, Grade)
+                    VALUES (@fio, @login, @pass, @roleId, @spec, @grade)";
                     }
 
                     using (var cmd = new SQLiteCommand(sql, conn))
@@ -142,8 +196,18 @@ namespace ProMos_PB.Windows
                         cmd.Parameters.AddWithValue("@fio", TxtFIO.Text.Trim());
                         cmd.Parameters.AddWithValue("@login", TxtLogin.Text.Trim());
                         cmd.Parameters.AddWithValue("@roleId", CmbRole.SelectedValue);
-                        cmd.Parameters.AddWithValue("@spec", string.IsNullOrWhiteSpace(TxtSpecialization.Text) ? (object)DBNull.Value : TxtSpecialization.Text.Trim());
-                        cmd.Parameters.AddWithValue("@grade", string.IsNullOrWhiteSpace(TxtGrade.Text) ? (object)DBNull.Value : TxtGrade.Text.Trim());
+
+                        // Исправлено для C# 7.3
+                        object specValue = DBNull.Value;
+                        if (!string.IsNullOrWhiteSpace(TxtSpecialization.Text))
+                            specValue = TxtSpecialization.Text.Trim();
+
+                        object gradeValue = DBNull.Value;
+                        if (!string.IsNullOrWhiteSpace(TxtGrade.Text))
+                            gradeValue = TxtGrade.Text.Trim();
+
+                        cmd.Parameters.AddWithValue("@spec", specValue);
+                        cmd.Parameters.AddWithValue("@grade", gradeValue);
 
                         if (!string.IsNullOrWhiteSpace(TxtPassword.Password))
                             cmd.Parameters.AddWithValue("@pass", TxtPassword.Password);
@@ -155,6 +219,7 @@ namespace ProMos_PB.Windows
                     }
                 }
 
+                DialogResult = true;
                 Close();
             }
             catch (Exception ex)
@@ -163,7 +228,6 @@ namespace ProMos_PB.Windows
             }
         }
 
-        // Проверка уникальности логина (игнорируем текущего работника при редактировании)
         private bool IsLoginUnique(string login, int excludeId)
         {
             try
@@ -173,9 +237,7 @@ namespace ProMos_PB.Windows
                     conn.Open();
                     string sql = "SELECT COUNT(*) FROM Users WHERE Login = @login";
                     if (excludeId > 0)
-                    {
                         sql += " AND Id != @id";
-                    }
 
                     using (var cmd = new SQLiteCommand(sql, conn))
                     {
@@ -188,11 +250,7 @@ namespace ProMos_PB.Windows
                     }
                 }
             }
-            catch
-            {
-                // Если ошибка БД — считаем, что логин занят (чтобы не сохранять)
-                return false;
-            }
+            catch { return false; }
         }
 
         private void Delete_Click(object sender, MouseButtonEventArgs e)
@@ -213,6 +271,7 @@ namespace ProMos_PB.Windows
                             cmd.ExecuteNonQuery();
                         }
                     }
+                    DialogResult = true;
                     Close();
                 }
                 catch (Exception ex)
@@ -230,8 +289,18 @@ namespace ProMos_PB.Windows
 
         private void UpdateHeaderSafe()
         {
-            if (HeaderFrame?.Content is HeaderPage header)
-                header.UpdateUserInfo();
+            try
+            {
+                if (HeaderFrame?.Content is HeaderPage header)
+                    header.UpdateUserInfo();
+            }
+            catch { }
+        }
+
+        private void BtnBack_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
+            Close();
         }
     }
 

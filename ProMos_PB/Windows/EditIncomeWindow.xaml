@@ -6,25 +6,25 @@
         xmlns:local="clr-namespace:ProMos_PB.Windows"
         mc:Ignorable="d"
         Title="Управление доходом"
-        MinHeight="600" MinWidth="600"
+        MinHeight="650" 
+        MinWidth="650"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource Background}">
 
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="80"/>
-            <!-- Фиксированный хедер -->
             <RowDefinition Height="*"/>
-            <!-- Скролл-контент -->
         </Grid.RowDefinitions>
 
-        <!-- Шапка (как везде) -->
-        <Frame x:Name="HeaderFrame" Grid.Row="0"
+        <!-- Хедер -->
+        <Frame x:Name="HeaderFrame" 
+               Grid.Row="0"
                Source="/Pages/HeaderPage.xaml"
                NavigationUIVisibility="Hidden"
                Background="{StaticResource Primary}"/>
 
-        <!-- Основная форма со скроллом -->
+        <!-- Основное содержимое -->
         <ScrollViewer Grid.Row="1"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled"
@@ -36,12 +36,22 @@
                     Padding="32">
 
                 <StackPanel>
-                    <!-- Заголовок формы -->
-                    <TextBlock Text="{Binding WindowTitle}"
-                               FontSize="24"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource Primary}"
-                               Margin="0,0,0,24"/>
+
+                    <!-- Заголовок + кнопка Назад -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                        <Button Content="← Назад"
+                                Style="{StaticResource ModernButton}"
+                                Background="#666666"
+                                Padding="20,8"
+                                Click="BtnBack_Click"/>
+
+                        <TextBlock x:Name="WindowTitle"
+                                   FontSize="24"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource Primary}"
+                                   Margin="20,0,0,0"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
 
                     <!-- Проект -->
                     <TextBlock Text="Проект" FontWeight="SemiBold" Margin="0,0,0,4"/>
@@ -73,7 +83,7 @@
                              TextWrapping="Wrap"
                              Margin="0,0,0,24"/>
 
-                    <!-- Кнопки управления -->
+                    <!-- Кнопки -->
                     <StackPanel Orientation="Vertical"
                                 HorizontalAlignment="Center"
                                 Margin="0,0,0,20">
@@ -89,12 +99,11 @@
                                    FontWeight="SemiBold"
                                    Cursor="Hand"
                                    MouseLeftButtonDown="Delete_Click"
-                                   Visibility="{Binding DeleteButtonVisibility}"
                                    HorizontalAlignment="Center"
                                    Margin="0,16,0,0"/>
                     </StackPanel>
 
-                    <!-- Сообщение об ошибке / статусе -->
+                    <!-- Сообщение об ошибке -->
                     <TextBlock x:Name="StatusText"
                                Foreground="{StaticResource Error}"
                                HorizontalAlignment="Center"

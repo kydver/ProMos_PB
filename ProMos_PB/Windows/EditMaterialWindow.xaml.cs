@@ -1,6 +1,5 @@
 ﻿using ProMos_PB.Pages;
 using System;
-using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Globalization;
 using System.Windows;
@@ -11,8 +10,8 @@ namespace ProMos_PB.Windows
 {
     public partial class EditMaterialWindow : Window
     {
-        private MaterialViewModel _material;
-        private bool _isEditMode;
+        private readonly MaterialViewModel _material;
+        private readonly bool _isEditMode;
 
         public EditMaterialWindow(MaterialViewModel material)
         {
@@ -20,20 +19,28 @@ namespace ProMos_PB.Windows
             _material = material;
             _isEditMode = material != null;
 
+            // Валидация числовых полей
             TxtPrice.PreviewTextInput += NumberValidation;
             TxtQuantity.PreviewTextInput += NumberValidation;
             TxtMinQuantity.PreviewTextInput += NumberValidation;
 
+            Loaded += EditMaterialWindow_Loaded;
+        }
+
+        private void EditMaterialWindow_Loaded(object sender, RoutedEventArgs e)
+        {
             if (_isEditMode)
             {
                 Title = "Редактирование материала";
-                DataContext = new { WindowTitle = "Редактирование материала", DeleteButtonVisibility = Visibility.Visible };
+                WindowTitle.Text = "Редактирование материала";
+                DeleteText.Visibility = Visibility.Visible;
                 FillFields();
             }
             else
             {
                 Title = "Добавление материала";
-                DataContext = new { WindowTitle = "Добавление материала", DeleteButtonVisibility = Visibility.Collapsed };
+                WindowTitle.Text = "Добавление материала";
+                DeleteText.Visibility = Visibility.Collapsed;
             }
 
             UpdateHeaderSafe();
@@ -48,16 +55,26 @@ namespace ProMos_PB.Windows
 
         private bool IsValidDecimal(string text)
         {
-            return decimal.TryParse(text, NumberStyles.Any, CultureInfo.InvariantCulture, out _) || string.IsNullOrEmpty(text);
+            return decimal.TryParse(text, NumberStyles.Any, CultureInfo.InvariantCulture, out _) ||
+                   string.IsNullOrEmpty(text);
         }
 
         private void FillFields()
         {
+            if (_material == null) return;
+
             TxtName.Text = _material.Name;
             TxtUnit.Text = _material.Unit;
             TxtPrice.Text = _material.Price.ToString("N2", CultureInfo.InvariantCulture);
             TxtQuantity.Text = _material.Quantity.ToString("N2", CultureInfo.InvariantCulture);
             TxtMinQuantity.Text = _material.MinQuantity.ToString("N2", CultureInfo.InvariantCulture);
+        }
+
+        // ==================== КНОПКА НАЗАД ====================
+        private void BtnBack_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
+            Close();
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)
@@ -96,7 +113,6 @@ namespace ProMos_PB.Windows
                     using (var transaction = conn.BeginTransaction())
                     {
                         int materialId;
-
                         if (_isEditMode)
                         {
                             materialId = _material.Id;
@@ -124,7 +140,7 @@ namespace ProMos_PB.Windows
                             }
                         }
 
-                        // Сохранение/обновление остатка в MaterialStocks
+                        // Обновление/создание остатка
                         long stockCount = 0;
                         using (var cmdCheck = new SQLiteCommand("SELECT COUNT(*) FROM MaterialStocks WHERE MaterialId = @id", conn))
                         {
@@ -132,15 +148,9 @@ namespace ProMos_PB.Windows
                             stockCount = (long)cmdCheck.ExecuteScalar();
                         }
 
-                        string sqlStock;
-                        if (stockCount > 0)
-                        {
-                            sqlStock = "UPDATE MaterialStocks SET Quantity = @quantity, MinQuantity = @minQuantity WHERE MaterialId = @id";
-                        }
-                        else
-                        {
-                            sqlStock = "INSERT INTO MaterialStocks (MaterialId, Quantity, MinQuantity) VALUES (@id, @quantity, @minQuantity)";
-                        }
+                        string sqlStock = stockCount > 0 ?
+                            "UPDATE MaterialStocks SET Quantity = @quantity, MinQuantity = @minQuantity WHERE MaterialId = @id" :
+                            "INSERT INTO MaterialStocks (MaterialId, Quantity, MinQuantity) VALUES (@id, @quantity, @minQuantity)";
 
                         using (var cmdStock = new SQLiteCommand(sqlStock, conn))
                         {
@@ -150,7 +160,7 @@ namespace ProMos_PB.Windows
                             cmdStock.ExecuteNonQuery();
                         }
 
-                        // ← НОВОЕ: проверка низкого остатка и создание уведомлений
+                        // Уведомление администраторам при низком остатке
                         if (quantity <= minQuantity)
                         {
                             string materialName = TxtName.Text.Trim();
@@ -158,18 +168,13 @@ namespace ProMos_PB.Windows
                             string message = $"Материал '{materialName}' на складе в критическом остатке: {quantity:N2} {unit} (минимум: {minQuantity:N2})";
                             string type = "Срочно";
 
-                            // Отправляем уведомление ВСЕМ администраторам
                             using (var adminCmd = new SQLiteCommand(
-                                @"SELECT u.Id 
-                                  FROM Users u 
-                                  JOIN Roles r ON u.RoleId = r.Id 
-                                  WHERE r.Name = 'Администратор'", conn))
+                                "SELECT u.Id FROM Users u JOIN Roles r ON u.RoleId = r.Id WHERE r.Name = 'Администратор'", conn))
                             using (var adminReader = adminCmd.ExecuteReader())
                             {
                                 while (adminReader.Read())
                                 {
-                                    int adminId = adminReader.GetInt32(0);
-                                    NotificationService.AddNotification(adminId, message, type, null);
+                                    NotificationService.AddNotification(adminReader.GetInt32(0), message, type, null);
                                 }
                             }
                         }
@@ -223,8 +228,12 @@ namespace ProMos_PB.Windows
 
         private void UpdateHeaderSafe()
         {
-            if (HeaderFrame?.Content is HeaderPage header)
-                header.UpdateUserInfo();
+            try
+            {
+                if (HeaderFrame?.Content is HeaderPage header)
+                    header.UpdateUserInfo();
+            }
+            catch { }
         }
     }
 }

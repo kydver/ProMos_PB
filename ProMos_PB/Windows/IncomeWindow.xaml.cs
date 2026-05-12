@@ -1,6 +1,7 @@
 ﻿using ProMos_PB.Pages;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Data.SQLite;
 using System.Windows;
 using System.Windows.Controls;
@@ -10,19 +11,35 @@ namespace ProMos_PB.Windows
 {
     public partial class IncomeWindow : Window
     {
-        private List<IncomeModel> incomes = new List<IncomeModel>();
-        private List<IncomeProjectShort> projects = new List<IncomeProjectShort>();
+        private readonly ObservableCollection<IncomeModel> incomes = new ObservableCollection<IncomeModel>();
+        private readonly List<IncomeProjectShort> projects = new List<IncomeProjectShort>();
 
         public IncomeWindow()
         {
             InitializeComponent();
-            LoadProjects();
-            RefreshIncomes();
-            UpdateHeaderSafe();
+            Loaded += IncomeWindow_Loaded; // надёжная инициализация после загрузки окна
+        }
+
+        private void IncomeWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                IncomesListBox.ItemsSource = incomes; // Привязываем только один раз!
+
+                LoadProjects();
+                RefreshIncomes();
+                UpdateHeaderSafe();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Критическая ошибка при инициализации окна доходов:\n" + ex.Message,
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void LoadProjects()
         {
+            projects.Clear();
             try
             {
                 using (var conn = new SQLiteConnection(Database.ConnectionString))
@@ -35,119 +52,96 @@ namespace ProMos_PB.Windows
                         {
                             projects.Add(new IncomeProjectShort
                             {
-                                Id = Convert.ToInt32(reader.GetValue(0)),  // безопасно
-                                Name = reader.GetString(1)
+                                Id = reader.IsDBNull(0) ? 0 : Convert.ToInt32(reader.GetValue(0)),
+                                Name = reader.IsDBNull(1) ? "Без названия" : reader.GetString(1)
                             });
                         }
                     }
                 }
-
-             
-
-               
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка загрузки проектов:\n" + ex.Message + "\n\n" + ex.StackTrace);
+                MessageBox.Show("Ошибка загрузки списка проектов:\n" + ex.Message,
+                    "Предупреждение", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
         private void RefreshIncomes()
         {
             incomes.Clear();
+
             try
             {
                 using (var conn = new SQLiteConnection(Database.ConnectionString))
                 {
                     conn.Open();
+
                     string sql = @"
-                        SELECT i.Id, i.ProjectId, p.Name AS ProjectName, i.Amount, i.IncomeDate, i.Comment
+                        SELECT i.Id, i.ProjectId, p.Name AS ProjectName, 
+                               i.Amount, i.IncomeDate, i.Comment
                         FROM Incomes i
                         LEFT JOIN Projects p ON i.ProjectId = p.Id
-                        WHERE 1=1";
+                        ORDER BY i.IncomeDate DESC, i.Id DESC";
 
-                    var cmd = new SQLiteCommand(sql, conn);
-
-                    sql += " ORDER BY i.IncomeDate DESC";
-                    cmd.CommandText = sql;
-
+                    using (var cmd = new SQLiteCommand(sql, conn))
                     using (var reader = cmd.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            int id = 0;
-                            int projectId = 0;
-                            decimal amount = 0m;
-
-                            try
+                            var model = new IncomeModel
                             {
-                                id = reader.IsDBNull(0) ? 0 : Convert.ToInt32(reader.GetValue(0));
-                                projectId = reader.IsDBNull(1) ? 0 : Convert.ToInt32(reader.GetValue(1));
-                            }
-                            catch (Exception convEx)
-                            {
-                                // Если приведение Id или ProjectId не удалось — логируем и ставим 0
-                                MessageBox.Show($"Ошибка приведения Id/ProjectId в строке:\n{convEx.Message}\n\nПродолжаем с Id=0");
-                            }
-
-                            // Amount — максимально безопасно
-                            if (!reader.IsDBNull(3))
-                            {
-                                var rawAmount = reader.GetValue(3);
-                                try
-                                {
-                                    amount = Convert.ToDecimal(rawAmount);
-                                }
-                                catch
-                                {
-                                    // Если число не парсится — пробуем как строку
-                                    if (rawAmount is string str)
-                                    {
-                                        str = str.Replace(" ", "").Replace("₽", "").Replace(",", ".");
-                                        decimal.TryParse(str, System.Globalization.NumberStyles.Any,
-                                            System.Globalization.CultureInfo.InvariantCulture, out amount);
-                                    }
-                                }
-                            }
-
-                            incomes.Add(new IncomeModel
-                            {
-                                Id = id,
-                                ProjectId = projectId,
+                                Id = reader.IsDBNull(0) ? 0 : Convert.ToInt32(reader.GetValue(0)),
+                                ProjectId = reader.IsDBNull(1) ? 0 : Convert.ToInt32(reader.GetValue(1)),
                                 ProjectName = reader.IsDBNull(2) ? "Без проекта" : reader.GetString(2),
-                                Amount = amount,
-                                IncomeDate = reader.GetString(4),
+                                Amount = GetDecimalSafe(reader, 3),
+                                IncomeDate = reader.IsDBNull(4) ? "" : reader.GetString(4),
                                 Comment = reader.IsDBNull(5) ? "" : reader.GetString(5)
-                            });
+                            };
+
+                            incomes.Add(model);
                         }
                     }
                 }
 
-                IncomesListBox.ItemsSource = incomes;
                 EditIncomeButton.IsEnabled = incomes.Count > 0;
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка загрузки доходов:\n" + ex.Message + "\n\nСтек:\n" + ex.StackTrace);
+                MessageBox.Show($"Ошибка при обновлении списка доходов:\n{ex.Message}",
+                    "Ошибка базы данных", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
-        private void Filter_Changed(object sender, SelectionChangedEventArgs e)
+        // Безопасное получение decimal из SQLite
+        private decimal GetDecimalSafe(SQLiteDataReader reader, int ordinal)
         {
-            RefreshIncomes();
-        }
+            if (reader.IsDBNull(ordinal))
+                return 0m;
 
-        private void Refresh_Click(object sender, RoutedEventArgs e)
-        {
-            RefreshIncomes();
+            try
+            {
+                var value = reader.GetValue(ordinal);
+                return Convert.ToDecimal(value);
+            }
+            catch
+            {
+                return 0m;
+            }
         }
 
         private void AddIncome_Click(object sender, RoutedEventArgs e)
         {
-            var window = new EditIncomeWindow(null);
-            if (window.ShowDialog() == true)
+            try
             {
-                RefreshIncomes();
+                var window = new EditIncomeWindow(null); // null = новый доход
+                if (window.ShowDialog() == true)
+                {
+                    RefreshIncomes();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка открытия окна добавления дохода:\n" + ex.Message);
             }
         }
 
@@ -155,48 +149,76 @@ namespace ProMos_PB.Windows
         {
             if (IncomesListBox.SelectedItem is IncomeModel selected)
             {
-                var window = new EditIncomeWindow(selected);
-                if (window.ShowDialog() == true)
+                try
                 {
-                    RefreshIncomes();
+                    var window = new EditIncomeWindow(selected);
+                    if (window.ShowDialog() == true)
+                    {
+                        RefreshIncomes();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ошибка открытия окна редактирования:\n" + ex.Message);
                 }
             }
             else
             {
-                MessageBox.Show("Выберите доход для редактирования");
+                MessageBox.Show("Пожалуйста, выберите доход для редактирования.",
+                    "Внимание", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
         private void IncomeBorder_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            if ((sender as Border)?.DataContext is IncomeModel selected)
+            try
             {
-                IncomesListBox.SelectedItem = selected;
-                EditIncome_Click(null, null);
+                if ((sender as Border)?.DataContext is IncomeModel selected)
+                {
+                    IncomesListBox.SelectedItem = selected;
+                    EditIncome_Click(null, null);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка при выборе дохода:\n" + ex.Message);
             }
         }
 
         private void UpdateHeaderSafe()
         {
-            if (HeaderFrame?.Content is HeaderPage header)
-                header.UpdateUserInfo();
+            try
+            {
+                if (HeaderFrame?.Content is HeaderPage header)
+                {
+                    header.UpdateUserInfo();
+                }
+            }
+            catch { /* Игнорируем, чтобы не падало всё окно */ }
+        }
+
+        // Если добавишь фильтры позже — можешь использовать этот метод
+        private void Filter_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            RefreshIncomes();
         }
     }
 
+    // ====================== МОДЕЛИ ======================
     public class IncomeModel
     {
         public int Id { get; set; }
         public int ProjectId { get; set; }
-        public string ProjectName { get; set; }
+        public string ProjectName { get; set; } = string.Empty;
         public decimal Amount { get; set; }
-        public string IncomeDate { get; set; }
-        public string Comment { get; set; }
+        public string IncomeDate { get; set; } = string.Empty;
+        public string Comment { get; set; } = string.Empty;
     }
 
     public class IncomeProjectShort
     {
         public int Id { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
 
         public override string ToString() => Name ?? "Без названия";
     }

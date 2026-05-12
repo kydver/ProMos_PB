@@ -107,6 +107,14 @@
                         </StackPanel>
                     </GroupBox>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                        <TextBlock x:Name="StatusText"
+            Foreground="{StaticResource Error}"
+            FontSize="14"
+            FontWeight="SemiBold"
+            HorizontalAlignment="Center"
+            Margin="0,16,0,0"
+            TextWrapping="Wrap"
+            Visibility="Collapsed"/>
                         <Button x:Name="SaveReport"
                                 Content="Сохранить отчёт"
                                 Width="180"
@@ -120,6 +128,10 @@
                                 Style="{StaticResource ModernButton}"
                                 Click="Cancel_Click"/>
                     </StackPanel>
+
+                    <!-- Сообщение об ошибке по центру -->
+                   
+
                 </StackPanel>
             </ScrollViewer>
         </Border>

@@ -23,7 +23,6 @@ namespace ProMos_PB.Windows
                     _projectsWindow.WindowState = WindowState.Normal;
                 }
                 _projectsWindow.Activate();
-                // Опционально: принудительно на передний план
                 _projectsWindow.Topmost = true;
                 _projectsWindow.Topmost = false;
             }

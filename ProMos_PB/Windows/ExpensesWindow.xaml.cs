@@ -22,6 +22,7 @@ namespace ProMos_PB.Windows
             InitializeComponent();
             LoadExpenses();
             LoadProjectsForFilter();
+            UpdateButtonsVisibility();
         }
 
         private void LoadExpenses()
@@ -79,7 +80,12 @@ namespace ProMos_PB.Windows
                 ExpensesItemsControl.ItemsSource = null;
             }
         }
-
+        private void UpdateButtonsVisibility()
+        {
+            bool canManage = CurrentUser.Role == "Администратор" || CurrentUser.Role == "Бухгалтер";
+            AddExpenseButton.Visibility = canManage ? Visibility.Visible : Visibility.Collapsed;
+            EditExpenseButton.Visibility = canManage ? Visibility.Visible : Visibility.Collapsed;
+        }
         private void LoadProjectsForFilter()
         {
             try

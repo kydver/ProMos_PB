@@ -418,6 +418,12 @@ namespace ProMos_PB.Windows
                 DpEndDate.ToolTip = null;
             }
         }
+
+        private void BtnBack_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
+            Close();
+        }
     }
 
     // Вспомогательные модели для ComboBox

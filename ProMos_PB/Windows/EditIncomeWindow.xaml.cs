@@ -9,9 +9,9 @@ namespace ProMos_PB.Windows
 {
     public partial class EditIncomeWindow : Window
     {
-        private IncomeModel _income;
-        private bool _isEditMode;
-        private List<IncomeProjectShort1> _projects = new List<IncomeProjectShort1>();
+        private readonly IncomeModel _income;
+        private readonly bool _isEditMode;
+        private readonly List<IncomeProjectShort1> _projects = new List<IncomeProjectShort1>();
 
         public EditIncomeWindow(IncomeModel income)
         {
@@ -19,18 +19,25 @@ namespace ProMos_PB.Windows
             _income = income;
             _isEditMode = income != null;
 
+            Loaded += EditIncomeWindow_Loaded;
+        }
+
+        private void EditIncomeWindow_Loaded(object sender, RoutedEventArgs e)
+        {
             LoadProjects();
 
             if (_isEditMode)
             {
                 Title = "Редактирование дохода";
-                DataContext = new { WindowTitle = "Редактирование дохода", DeleteButtonVisibility = Visibility.Visible };
+                WindowTitle.Text = "Редактирование дохода";     // ← Добавлено
+                DeleteText.Visibility = Visibility.Visible;
                 FillFields();
             }
             else
             {
                 Title = "Добавление дохода";
-                DataContext = new { WindowTitle = "Добавление дохода", DeleteButtonVisibility = Visibility.Collapsed };
+                WindowTitle.Text = "Добавление дохода";         // ← Добавлено
+                DeleteText.Visibility = Visibility.Collapsed;
                 DpIncomeDate.SelectedDate = DateTime.Today;
             }
 
@@ -42,7 +49,6 @@ namespace ProMos_PB.Windows
             try
             {
                 _projects.Clear();
-
                 using (var conn = new SQLiteConnection(Database.ConnectionString))
                 {
                     conn.Open();
@@ -60,7 +66,6 @@ namespace ProMos_PB.Windows
                     }
                 }
 
-                // Один раз присваиваем ItemsSource — без null и без Refresh
                 CmbProject.ItemsSource = _projects;
                 CmbProject.DisplayMemberPath = "Name";
                 CmbProject.SelectedValuePath = "Id";
@@ -68,7 +73,6 @@ namespace ProMos_PB.Windows
             catch (Exception ex)
             {
                 MessageBox.Show("Ошибка загрузки проектов: " + ex.Message);
-                Close();
             }
         }
 
@@ -76,20 +80,22 @@ namespace ProMos_PB.Windows
         {
             if (_income == null) return;
 
-            // Выбор проекта по Id — безопасно
             if (_income.ProjectId > 0)
-            {
                 CmbProject.SelectedValue = _income.ProjectId;
-            }
 
             TxtAmount.Text = _income.Amount.ToString("N0");
 
             if (DateTime.TryParse(_income.IncomeDate, out DateTime date))
-            {
                 DpIncomeDate.SelectedDate = date;
-            }
 
             TxtComment.Text = _income.Comment;
+        }
+
+        // ==================== КНОПКА НАЗАД ====================
+        private void BtnBack_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
+            Close();
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)
@@ -99,16 +105,27 @@ namespace ProMos_PB.Windows
                 ShowError("Выберите проект");
                 return;
             }
-
-            if (!decimal.TryParse(TxtAmount.Text, out decimal amount) || amount <= 0)
+            if (!decimal.TryParse(TxtAmount.Text.Trim(), out decimal amount) || amount <= 0)
             {
                 ShowError("Сумма должна быть положительным числом");
                 return;
             }
-
             if (!DpIncomeDate.SelectedDate.HasValue)
             {
                 ShowError("Выберите дату поступления");
+                return;
+            }
+
+            DateTime selectedDate = DpIncomeDate.SelectedDate.Value.Date;
+
+            if (selectedDate < new DateTime(2018, 4, 16))
+            {
+                ShowError("Дата не может быть раньше 16.04.2018 (дата основания компании)");
+                return;
+            }
+            if (selectedDate > DateTime.Today)
+            {
+                ShowError("Дата не может быть в будущем");
                 return;
             }
 
@@ -139,7 +156,7 @@ namespace ProMos_PB.Windows
                     {
                         cmd.Parameters.AddWithValue("@projectId", CmbProject.SelectedValue);
                         cmd.Parameters.AddWithValue("@amount", amount);
-                        cmd.Parameters.AddWithValue("@date", DpIncomeDate.SelectedDate.Value.ToString("yyyy-MM-dd"));
+                        cmd.Parameters.AddWithValue("@date", selectedDate.ToString("yyyy-MM-dd"));
                         cmd.Parameters.AddWithValue("@comment", TxtComment.Text.Trim());
 
                         if (_isEditMode)
@@ -178,7 +195,6 @@ namespace ProMos_PB.Windows
                             cmd.ExecuteNonQuery();
                         }
                     }
-
                     DialogResult = true;
                     Close();
                 }
@@ -197,18 +213,19 @@ namespace ProMos_PB.Windows
 
         private void UpdateHeaderSafe()
         {
-            if (HeaderFrame?.Content is HeaderPage header)
-                header.UpdateUserInfo();
+            try
+            {
+                if (HeaderFrame?.Content is HeaderPage header)
+                    header.UpdateUserInfo();
+            }
+            catch { }
         }
     }
 
-    // Переименованная модель специально для этого окна — без конфликтов
     public class IncomeProjectShort1
     {
         public int Id { get; set; }
         public string Name { get; set; }
-
-        // Это гарантирует, что в ComboBox будет название, даже если DisplayMemberPath слетит
         public override string ToString() => Name ?? "Без названия";
     }
 }
