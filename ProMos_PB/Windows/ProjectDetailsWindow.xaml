@@ -16,20 +16,13 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- ========================= -->
-        <!-- HEADER -->
-        <!-- ========================= -->
-
         <Frame x:Name="HeaderFrame"
                Grid.Row="0"
                Source="/Pages/HeaderPage.xaml"
                NavigationUIVisibility="Hidden"
                Background="{StaticResource Primary}"/>
 
-        <!-- ========================= -->
-        <!-- MAIN CONTENT -->
-        <!-- ========================= -->
-
+     
         <Border Grid.Row="1"
                 Background="{StaticResource Card}"
                 Margin="32"
@@ -48,10 +41,7 @@
 
                 <StackPanel>
 
-                    <!-- ========================= -->
-                    <!-- TOP PANEL -->
-                    <!-- ========================= -->
-
+                  
                     <StackPanel Orientation="Horizontal"
                                 Margin="0,0,0,24">
 
@@ -80,10 +70,7 @@
 
                     </StackPanel>
 
-                    <!-- ========================= -->
-                    <!-- MAIN INFO -->
-                    <!-- ========================= -->
-
+                  
                     <Border Background="#F8F8F8"
                             CornerRadius="16"
                             Padding="24"
@@ -108,7 +95,7 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <!-- LEFT COLUMN -->
+                         
 
                             <StackPanel Grid.Row="0"
                                         Grid.Column="0"
@@ -164,8 +151,6 @@
                                            Margin="0,6,0,0"/>
 
                             </StackPanel>
-
-                            <!-- RIGHT COLUMN -->
 
                             <StackPanel Grid.Row="0"
                                         Grid.Column="1"
@@ -251,9 +236,6 @@
 
                     </Border>
 
-                    <!-- ========================= -->
-                    <!-- DESCRIPTION -->
-                    <!-- ========================= -->
 
                     <Border Background="#F8F8F8"
                             CornerRadius="16"
@@ -294,9 +276,6 @@
 
                     </Border>
 
-                    <!-- ========================= -->
-                    <!-- WORKERS -->
-                    <!-- ========================= -->
 
                     <StackPanel Orientation="Horizontal"
                                 Margin="0,0,0,18">
@@ -366,9 +345,6 @@
 
                     </ItemsControl>
 
-                    <!-- ========================= -->
-                    <!-- REPORTS -->
-                    <!-- ========================= -->
 
                     <Border Background="#F8F8F8"
                             CornerRadius="16"
@@ -421,7 +397,7 @@
 
                                             <StackPanel>
 
-                                                <!-- TOP -->
+                                               
 
                                                 <DockPanel Margin="0,0,0,14">
 
@@ -453,7 +429,7 @@
 
                                                 </DockPanel>
 
-                                                <!-- COMMENT -->
+                                               
 
                                                 <Border Background="#FAFAFA"
                                                         CornerRadius="10"
@@ -513,10 +489,6 @@
                         </StackPanel>
 
                     </Border>
-
-                    <!-- ========================= -->
-                    <!-- ACTION BUTTONS -->
-                    <!-- ========================= -->
 
                     <StackPanel x:Name="ActionButtonsPanel"
                                 Orientation="Horizontal"

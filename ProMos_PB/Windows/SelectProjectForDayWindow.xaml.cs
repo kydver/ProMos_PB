@@ -23,26 +23,32 @@ namespace ProMos_PB.Windows
             List<ProjectShort> myProjects = new List<ProjectShort>();
 
             SQLiteConnection conn = null;
+
             try
             {
                 conn = new SQLiteConnection(Database.ConnectionString);
                 conn.Open();
 
                 string sql = @"
-                    SELECT p.Id, p.Name, c.FIO AS ClientName, p.StartDate, p.EndDate
-                    FROM Projects p
-                    JOIN Clients c ON p.ClientId = c.Id
-                    JOIN ProjectMembers pm ON p.Id = pm.ProjectId
-                    JOIN ProjectStatuses ps ON p.StatusId = ps.Id
-                    WHERE pm.UserId = @userId
-                      AND ps.Name = 'В работе'
-                      AND p.Id NOT IN (
-                          SELECT ProjectId
-                          FROM WorkCalendar
-                          WHERE UserId = @userId
-                            AND WorkDate = @date
-                      )
-                    ORDER BY p.Name";
+            SELECT p.Id,
+                   p.Name,
+                   c.FIO AS ClientName,
+                   p.StartDate,
+                   p.EndDate
+            FROM Projects p
+            JOIN Clients c ON p.ClientId = c.Id
+            JOIN ProjectMembers pm ON p.Id = pm.ProjectId
+            JOIN ProjectStatuses ps ON p.StatusId = ps.Id
+            WHERE pm.UserId = @userId
+              AND ps.Name = 'В работе'
+              AND p.Id NOT IN
+              (
+                  SELECT ProjectId
+                  FROM WorkCalendar
+                  WHERE UserId = @userId
+                    AND WorkDate = @date
+              )
+            ORDER BY p.Name";
 
                 using (SQLiteCommand cmd = new SQLiteCommand(sql, conn))
                 {
@@ -58,8 +64,13 @@ namespace ProMos_PB.Windows
                                 Id = reader.GetInt32(0),
                                 Name = reader.GetString(1),
                                 ClientName = reader.GetString(2),
-                                StartDate = reader.IsDBNull(3) ? null : reader.GetString(3),
-                                EndDate = reader.IsDBNull(4) ? null : reader.GetString(4)
+                                StartDate = reader.IsDBNull(3)
+                                    ? null
+                                    : reader.GetString(3),
+
+                                EndDate = reader.IsDBNull(4)
+                                    ? null
+                                    : reader.GetString(4)
                             });
                         }
                     }
@@ -76,18 +87,26 @@ namespace ProMos_PB.Windows
                         MessageBoxButton.OK,
                         MessageBoxImage.Information
                     );
-                    DialogResult = false;
-                    Close();
+
+                    Loaded += (s, e) =>
+                    {
+                        Close();
+                    };
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка загрузки проектов:\n" + ex.Message,
-                                "Ошибка",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
-                DialogResult = false;
-                Close();
+                MessageBox.Show(
+                    "Ошибка загрузки проектов:\n" + ex.Message,
+                    "Ошибка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error
+                );
+
+                Loaded += (s, e) =>
+                {
+                    Close();
+                };
             }
             finally
             {
@@ -95,11 +114,11 @@ namespace ProMos_PB.Windows
                 {
                     if (conn.State != System.Data.ConnectionState.Closed)
                         conn.Close();
+
                     conn.Dispose();
                 }
             }
         }
-
         private void ProjectsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             AssignButton.IsEnabled = ProjectsList.SelectedItem != null;

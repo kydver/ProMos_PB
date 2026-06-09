@@ -20,6 +20,7 @@ namespace ProMos_PB.Windows
         public ExpensesWindow()
         {
             InitializeComponent();
+
             LoadExpenses();
             LoadProjectsForFilter();
             UpdateButtonsVisibility();
@@ -34,9 +35,19 @@ namespace ProMos_PB.Windows
                 using (var conn = new SQLiteConnection(Database.ConnectionString))
                 {
                     conn.Open();
+
                     string sql = @"
-                        SELECT e.Id, e.ProjectId, p.Name AS ProjectName, e.CategoryId, ec.Name AS CategoryName,
-                               e.Amount, e.ExpenseDate, e.Comment, e.WorkerId, w.FIO AS WorkerName
+                        SELECT 
+                            e.Id,
+                            e.ProjectId,
+                            p.Name AS ProjectName,
+                            e.CategoryId,
+                            ec.Name AS CategoryName,
+                            e.Amount,
+                            e.ExpenseDate,
+                            e.Comment,
+                            e.WorkerId,
+                            w.FIO AS WorkerName
                         FROM Expenses e
                         JOIN Projects p ON e.ProjectId = p.Id
                         JOIN ExpenseCategories ec ON e.CategoryId = ec.Id
@@ -53,18 +64,26 @@ namespace ProMos_PB.Windows
                                 Id = reader.GetInt32(0),
                                 ProjectId = reader.GetInt32(1),
                                 ProjectName = reader.GetString(2),
+
                                 CategoryId = reader.GetInt32(3),
                                 CategoryName = reader.GetString(4),
+
                                 Amount = reader.GetDecimal(5),
+
                                 ExpenseDate = reader.GetString(6),
-                                Comment = reader.IsDBNull(7) ? "" : reader.GetString(7),
-                                WorkerName = reader.IsDBNull(9) ? "—" : reader.GetString(9)
+
+                                Comment = reader.IsDBNull(7)
+                                    ? ""
+                                    : reader.GetString(7),
+
+                                WorkerName = reader.IsDBNull(9)
+                                    ? "—"
+                                    : reader.GetString(9)
                             });
                         }
                     }
                 }
 
-                UpdateAdminButtonsVisibility();
                 ApplyFilteringAndSorting();
                 UpdateHeaderSafe();
 
@@ -74,18 +93,30 @@ namespace ProMos_PB.Windows
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка загрузки расходов:\n" + ex.Message, "Ошибка",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    "Ошибка загрузки расходов:\n" + ex.Message,
+                    "Ошибка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+
                 _expenses.Clear();
                 ExpensesItemsControl.ItemsSource = null;
             }
         }
+
         private void UpdateButtonsVisibility()
         {
-            bool canManage = CurrentUser.Role == "Администратор" || CurrentUser.Role == "Бухгалтер";
-            AddExpenseButton.Visibility = canManage ? Visibility.Visible : Visibility.Collapsed;
-            EditExpenseButton.Visibility = canManage ? Visibility.Visible : Visibility.Collapsed;
+            bool canManage =
+                CurrentUser.Role == "Администратор" ||
+                CurrentUser.Role == "Бухгалтер";
+
+            AddExpenseButton.Visibility =
+                canManage ? Visibility.Visible : Visibility.Collapsed;
+
+            EditExpenseButton.Visibility =
+                canManage ? Visibility.Visible : Visibility.Collapsed;
         }
+
         private void LoadProjectsForFilter()
         {
             try
@@ -93,12 +124,20 @@ namespace ProMos_PB.Windows
                 using (var conn = new SQLiteConnection(Database.ConnectionString))
                 {
                     conn.Open();
-                    using (var cmd = new SQLiteCommand("SELECT Id, Name FROM Projects ORDER BY Name", conn))
+
+                    using (var cmd = new SQLiteCommand(
+                        "SELECT Id, Name FROM Projects ORDER BY Name",
+                        conn))
+
                     using (var reader = cmd.ExecuteReader())
                     {
                         var projects = new List<ProjectFilterItem>
                         {
-                            new ProjectFilterItem { Id = 0, Name = "Все проекты" }
+                            new ProjectFilterItem
+                            {
+                                Id = 0,
+                                Name = "Все проекты"
+                            }
                         };
 
                         while (reader.Read())
@@ -117,7 +156,9 @@ namespace ProMos_PB.Windows
                     }
                 }
             }
-            catch { }
+            catch
+            {
+            }
         }
 
         private void ApplyFilteringAndSorting()
@@ -126,14 +167,18 @@ namespace ProMos_PB.Windows
 
             if (ProjectFilterCombo.SelectedIndex > 0)
             {
-                int projectId = ((ProjectFilterItem)ProjectFilterCombo.SelectedItem).Id;
+                int projectId =
+                    ((ProjectFilterItem)ProjectFilterCombo.SelectedItem).Id;
+
                 filtered = filtered.Where(e => e.ProjectId == projectId);
             }
 
             ExpensesItemsControl.ItemsSource = filtered.ToList();
         }
 
-        private void ProjectFilter_Changed(object sender, SelectionChangedEventArgs e)
+        private void ProjectFilter_Changed(
+            object sender,
+            SelectionChangedEventArgs e)
         {
             ApplyFilteringAndSorting();
         }
@@ -141,9 +186,12 @@ namespace ProMos_PB.Windows
         private void AddExpense_Click(object sender, RoutedEventArgs e)
         {
             var wnd = new EditExpenseWindow(null);
+
             wnd.Owner = this;
             wnd.ShowDialog();
+
             LoadExpenses();
+
             ExpensesItemsControl.ItemsSource = null;
             ExpensesItemsControl.ItemsSource = _expenses;
             ExpensesItemsControl.Items.Refresh();
@@ -151,80 +199,111 @@ namespace ProMos_PB.Windows
 
         private void EditExpense_Click(object sender, RoutedEventArgs e)
         {
-            if (_selectedExpense == null) return;
+            if (_selectedExpense == null)
+                return;
 
             var wnd = new EditExpenseWindow(_selectedExpense);
+
             wnd.Owner = this;
             wnd.ShowDialog();
+
             LoadExpenses();
+
             ExpensesItemsControl.ItemsSource = null;
             ExpensesItemsControl.ItemsSource = _expenses;
             ExpensesItemsControl.Items.Refresh();
         }
 
-        private void ExpenseBorder_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        private void ExpenseBorder_MouseLeftButtonDown(
+            object sender,
+            MouseButtonEventArgs e)
         {
             var el = sender as FrameworkElement;
-            if (el == null || !(el.DataContext is ExpenseViewModel ex)) return;
+
+            if (el == null || !(el.DataContext is ExpenseViewModel ex))
+                return;
 
             var border = sender as Border;
-            if (border == null) return;
+
+            if (border == null)
+                return;
 
             if (_selectedExpense == ex)
             {
-                border.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+                border.Background =
+                    new SolidColorBrush(
+                        (Color)ColorConverter.ConvertFromString("#FFFFFF"));
+
                 border.Effect = null;
+
                 _lastSelectedBorder = null;
                 _selectedExpense = null;
+
                 EditExpenseButton.IsEnabled = false;
+
                 return;
             }
 
             if (_lastSelectedBorder != null)
             {
-                _lastSelectedBorder.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFFFF"));
+                _lastSelectedBorder.Background =
+                    new SolidColorBrush(
+                        (Color)ColorConverter.ConvertFromString("#FFFFFF"));
+
                 _lastSelectedBorder.Effect = null;
             }
 
-        
-            border.Effect = new DropShadowEffect { Color = Colors.Red, BlurRadius = 10, ShadowDepth = 0, Opacity = 0.5 };
+            border.Effect = new DropShadowEffect
+            {
+                Color = Colors.Red,
+                BlurRadius = 10,
+                ShadowDepth = 0,
+                Opacity = 0.5
+            };
 
             _lastSelectedBorder = border;
             _selectedExpense = ex;
-            EditExpenseButton.IsEnabled = true;
-        }
 
-        private void UpdateAdminButtonsVisibility()
-        {
-            bool isAdmin = CurrentUser.Role == "Администратор";
-            AddExpenseButton.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
-            EditExpenseButton.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+            EditExpenseButton.IsEnabled = true;
         }
 
         private void UpdateHeaderSafe()
         {
             if (HeaderFrame?.Content is HeaderPage header)
+            {
                 header.UpdateUserInfo();
+            }
         }
     }
 
     public class ExpenseViewModel
     {
         public int Id { get; set; }
+
         public int ProjectId { get; set; }
         public string ProjectName { get; set; }
+
         public int CategoryId { get; set; }
         public string CategoryName { get; set; }
+
         public decimal Amount { get; set; }
+
         public string ExpenseDate { get; set; }
+
         public string Comment { get; set; }
+
         public string WorkerName { get; set; }
     }
 
     public class ProjectFilterItem
     {
         public int Id { get; set; }
+
         public string Name { get; set; }
-        public override string ToString() => Name;
+
+        public override string ToString()
+        {
+            return Name;
+        }
     }
 }
